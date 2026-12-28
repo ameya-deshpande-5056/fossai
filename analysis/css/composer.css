@@ -1,0 +1,249 @@
+/* composer: the composer field, actions and status */
+.loci-composer { container: composer / inline-size; display: flex; flex-direction: column; gap: var(--loci-size-10); width: 100%; color: var(--loci-text-primary); font-family: var(--loci-font); }
+.loci-composer:has(> .loci-documents) { gap: var(--loci-size-4); }
+.loci-composer__field { display: flex; align-items: flex-end; gap: var(--loci-size-10); }
+/* Attachment, editor and send keep one bottom-aligned action row. */
+.loci-composer[data-layout="compact"] .loci-composer__field:has(#composer-input) { gap: var(--loci-size-4); }
+/* The pill reserves a fixed scrollbar gutter along its right edge, outside the voice controls, so the draft's scrollbar never sits under the microphone. The mirror and the textarea subtract the same trailing width and gutter, or auto-grow would mis-measure. The textarea lays its scrollbar out for every draft: WebKit reserves nothing for scrollbar-gutter while the system overlays its scrollbars, so a short draft ran one gutter wider than the mirror and under the microphone. */
+.loci-composer__editor { --loci-editor-top: var(--loci-size-11); --loci-editor-leading: var(--loci-size-18); --loci-editor-trailing: calc(var(--loci-size-44) + var(--loci-size-4)); --loci-editor-gutter: var(--loci-size-10); --loci-editor-bottom: var(--loci-size-11); position: relative; flex: 1; min-width: 0; min-height: var(--loci-size-43); max-height: var(--loci-size-188); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: var(--loci-editor-top) calc(var(--loci-editor-trailing) + var(--loci-editor-gutter)) var(--loci-editor-bottom) var(--loci-editor-leading); border: 0; border-radius: var(--loci-size-21-5); background: var(--loci-bg-input); font: var(--loci-size-15-5)/var(--loci-size-21) var(--loci-font); }
+.loci-composer__editor::before { content: ""; position: absolute; inset: 0; z-index: 1; border: var(--loci-size-0-6) solid var(--loci-separator); border-radius: inherit; pointer-events: none; }
+.loci-composer__editor::after { content: attr(data-draft) " "; grid-area: 1 / 1; min-width: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; visibility: hidden; pointer-events: none; font: inherit; }
+.loci-composer__editor[data-draft-live]::after { content: attr(data-draft-live) " "; }
+/* At rest the field is one line of text tall: the mirror that sizes the draft row is never shorter than one line. A longer draft grows the field from there, up to its max height. */
+.loci-composer__editor::after { min-height: var(--loci-size-21); }
+/* The field is docked on the status bar and runs to the sides of the main panel, so it has square corners. Its fill is its boundary against the main panel, so its edge at rest is only a faint hairline in the field's own ink along its top. The bar's own top edge is the line under it. Focus and a blocked send keep their own edges. */
+.composer-region .loci-composer__editor { border-radius: 0; }
+.composer-region .loci-composer__editor:not(:focus-within)::before { border-width: var(--loci-size-1) 0 0; border-color: var(--loci-composer-field-edge); }
+/* The field's resting height is one line of text and its vertical padding. With touch input the field is never shorter than a 44px target, so its resting height is at least 44px. The + inside the field stands this far in from the field's leading edge. */
+:root { --loci-composer-rest-height: calc(2 * var(--loci-size-11) + var(--loci-size-21)); --loci-composer-touch-rest-height: max(var(--loci-composer-rest-height), var(--loci-size-44)); --loci-composer-attach-inset: var(--loci-size-4); }
+/* The + stands inside the field at its leading edge, like the voice controls at its trailing edge, with no bezel or fill of its own. It is centered on the field's resting height. A longer draft grows the field upward and the + keeps its place beside the last line, so the + menu keeps its seat. With touch input the + keeps its 44px target. The draft keeps the + and a small gap free at its leading side. */
+.loci-composer__editor > .loci-composer__attach.loci-button { --loci-button-fill: transparent; --loci-button-stroke: transparent; position: absolute; z-index: 2; left: var(--loci-composer-attach-inset); bottom: calc((var(--loci-composer-rest-height) - var(--loci-size-43)) / 2); }
+.loci-composer[data-input-mode="touch"] .loci-composer__editor > .loci-composer__attach.loci-button { width: var(--loci-size-44); height: var(--loci-size-44); bottom: calc((var(--loci-composer-touch-rest-height) - var(--loci-size-44)) / 2); }
+.loci-composer__editor:has(> .loci-composer__attach) { --loci-editor-leading: calc(var(--loci-composer-attach-inset) + var(--loci-size-43) + var(--loci-size-4)); }
+.loci-composer[data-input-mode="touch"] .loci-composer__editor:has(> .loci-composer__attach) { --loci-editor-leading: calc(var(--loci-composer-attach-inset) + var(--loci-size-44) + var(--loci-size-4)); }
+.loci-composer__editor:focus-within::before { border-width: var(--loci-size-1-2); border-color: var(--loci-text-primary); }
+.loci-composer[data-send-blocked=true] .loci-composer__editor, .loci-composer__editor:has(.loci-composer__input:disabled) { background: color-mix(in srgb, var(--loci-bg-card) var(--loci-opacity-blocked-fill), transparent); }
+.loci-composer[data-send-blocked=true] .loci-composer__editor::before, .loci-composer__editor:has(.loci-composer__input:disabled)::before { border-color: color-mix(in srgb, var(--loci-separator) var(--loci-opacity-blocked-stroke), transparent); }
+/* The floating field paints its inverted fill and its blur on its first layer, under its content, and not on the field itself: a backdrop filter on the field would make it the containing block of the fixed popovers and menu backdrops in it. The field isolates its layers, so the fill layer stays over the page and under the draft. */
+.composer-region .loci-composer .loci-composer__editor { isolation: isolate; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.composer-region .loci-composer__editor::before { z-index: -1; background: var(--loci-composer-field-fill); -webkit-backdrop-filter: var(--loci-composer-field-blur); backdrop-filter: var(--loci-composer-field-blur); }
+/* A blocked send or a disabled draft thins the field's fill, as it does on the other fields. */
+.composer-region .loci-composer[data-send-blocked=true] .loci-composer__editor, .composer-region .loci-composer__editor:has(.loci-composer__input:disabled) { --loci-composer-field-fill: color-mix(in srgb, var(--loci-composer-field-material) var(--loci-opacity-blocked-fill), transparent); }
+.loci-composer__input { box-sizing: border-box; position: absolute; inset: 0 0 calc(var(--loci-editor-bottom) - var(--loci-editor-top)) var(--loci-editor-leading); width: calc(100% - var(--loci-editor-leading)); height: calc(100% - var(--loci-editor-bottom) + var(--loci-editor-top)); min-width: 0; min-height: 0; padding: var(--loci-editor-top) var(--loci-editor-trailing) var(--loci-editor-top) 0; overflow-y: scroll; overscroll-behavior: contain; border: 0; outline: none; resize: none; color: var(--loci-text-primary); caret-color: var(--loci-text-primary); background: transparent; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.loci-composer__input:focus-visible { outline: none; }
+.loci-composer__input::-webkit-scrollbar { width: var(--loci-editor-gutter); }
+.loci-composer__input::-webkit-scrollbar-thumb { border: var(--loci-size-3) solid transparent; border-radius: var(--loci-radius-capsule); background: color-mix(in srgb, var(--loci-text-tertiary) 50%, transparent); background-clip: padding-box; }
+.loci-composer__input:disabled { color: var(--loci-text-tertiary); }
+[data-platform="macos"] .loci-composer__input { color: var(--loci-composer-text-color); line-height: var(--loci-composer-text-line-height); }
+.loci-composer__placeholder { grid-area: 1 / 1; align-self: start; min-width: 0; color: var(--loci-text-tertiary); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.loci-composer__editor:has(> .loci-composer__follow-up) > .loci-composer__placeholder { padding-inline-end: var(--loci-size-44); }
+.loci-composer__editor > .loci-composer__follow-up.loci-button { grid-area: 1 / 1; place-self: center end; z-index: 2; width: var(--loci-size-44); height: var(--loci-size-44); }
+.loci-composer__editor[data-draft-live]:not([data-draft-live=""]) > .loci-composer__follow-up { display: none; }
+.loci-composer__placeholder[hidden], [data-platform="macos"] .loci-composer__editor::before { display: none; }
+.loci-composer__editor[data-draft-live]:not([data-draft-live=""]) > .loci-composer__placeholder { display: none; }
+/* On macOS the floating field keeps its first layer for its fill and its blur, and that layer also draws its edges. */
+[data-platform="macos"] .composer-region .loci-composer__editor::before { display: block; }
+/* The draft's selection is the field's ink over the field's fill, so it stays visible on the inverted field. */
+.composer-region .loci-composer__input::selection { background: color-mix(in srgb, var(--loci-composer-field-ink) 28%, transparent); color: var(--loci-composer-field-ink); }
+[data-platform="macos"] .loci-composer__placeholder { line-height: var(--loci-composer-placeholder-line-height); }
+.loci-composer[data-input-mode="touch"] .loci-composer__editor:has(> #composer-input) { min-height: calc(var(--loci-editor-bottom) + var(--loci-size-44) - var(--loci-size-11)); }
+/* A short keyboard viewport on a compact layout may cap the field below its text and action insets. The visible hint sizes itself; a real draft keeps at least one complete line above the reserved controls and scrolls. The second selector of each rule outranks the touch minimum above. */
+.loci-composer__editor[data-minimum="content"], .loci-composer .loci-composer__editor[data-minimum="content"]:has(> #composer-input) { min-height: min-content; }
+.loci-composer__editor[data-minimum="line"], .loci-composer .loci-composer__editor[data-minimum="line"]:has(> #composer-input) { min-height: calc(var(--loci-editor-top) + 1lh + var(--loci-editor-bottom)); }
+.loci-composer__actions { flex: 0 0 var(--loci-size-43); width: var(--loci-size-43); min-height: var(--loci-size-43); }
+.loci-composer__send { --loci-button-stroke: var(--loci-send-stroke); color: var(--loci-accent-ink); font-weight: var(--loci-weight-bold); }
+.loci-composer__send { --loci-button-image: linear-gradient(var(--loci-accent) 0 0); }
+/* Beside the floating field the send button keeps an ink ring, so it stands out from the light gray main panel too. */
+.composer-region .loci-composer__send:enabled:not([data-model-recovery="true"]) { --loci-button-stroke: color-mix(in srgb, var(--loci-accent-ink) 55%, transparent); }
+.loci-composer__send:disabled { --loci-button-stroke: var(--loci-separator); color: var(--loci-text-tertiary); }
+.loci-composer__send:disabled::before { background-color: color-mix(in srgb, var(--loci-bg-card) var(--loci-opacity-disabled-fill), transparent); background-image: none; }
+.loci-composer__attach[data-has-attachment=true] { color: var(--loci-text-primary); border-color: color-mix(in srgb, var(--loci-text-primary) var(--loci-opacity-dictation-stroke), transparent); background: color-mix(in srgb, var(--loci-text-primary) var(--loci-opacity-dictation-fill), transparent); }
+.loci-composer[data-input-mode="touch"] .loci-composer__actions { flex-basis: var(--loci-size-44); width: var(--loci-size-44); min-height: var(--loci-size-44); }
+.loci-composer__status, .loci-composer__error { margin: 0 var(--loci-size-10); font-size: var(--loci-size-13); line-height: normal; }
+.loci-composer__status { color: var(--loci-text-secondary); }
+.loci-composer__error, .loci-message__error { color: var(--loci-text-primary); }
+.loci-composer #composer-over-budget { display: flex; align-items: center; gap: var(--loci-size-8); color: var(--loci-danger); }
+.loci-composer__error[data-action="true"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--loci-size-4) var(--loci-size-10); }
+.loci-composer__error-text { flex: 1 1 calc(100% - var(--loci-size-26)); min-width: 0; overflow-wrap: anywhere; }
+.loci-composer__error-action.loci-button { color: var(--loci-accent); font-weight: var(--loci-weight-semibold); }
+.loci-composer[data-dock="true"] > .loci-composer__error[data-action="true"] > .loci-composer__error-action { margin-inline-start: calc(var(--loci-size-16) + var(--loci-size-10)); }
+
+[data-platform="macos"] .loci-composer__editor { --loci-composer-outline-width: var(--loci-size-0-6); --loci-composer-outline-color: var(--loci-separator); box-shadow: 0 0 0 calc(var(--loci-composer-outline-width) / 2) var(--loci-composer-outline-color), inset 0 0 0 calc(var(--loci-composer-outline-width) / 2) var(--loci-composer-outline-color); }
+/* The floating field draws its edges on its fill layer, so on macOS it has no outer ring. */
+[data-platform="macos"] .composer-region .loci-composer__editor, [data-platform="macos"] .composer-region .loci-composer__editor:focus-within { --loci-composer-outline-width: 0px; }
+[data-platform="macos"] .loci-composer__editor:focus-within { --loci-composer-outline-width: var(--loci-size-1-2); --loci-composer-outline-color: var(--loci-text-primary); }
+[data-platform="macos"] .loci-composer[data-send-blocked=true] .loci-composer__editor, [data-platform="macos"] .loci-composer__editor:has(.loci-composer__input:disabled) { --loci-composer-outline-color: color-mix(in srgb, var(--loci-separator) var(--loci-opacity-blocked-stroke), transparent); }
+
+/* Attachment toggle: the + turns into a × while its menu is open and back when it closes. The turn eases in and out so the eye can follow it; the menu beside it arrives a touch sooner. */
+.loci-composer[data-attachment-menu-open=true] .loci-composer__field{position:relative;z-index:var(--loci-z-popover)}
+.loci-composer__attach .loci-symbol{transition:transform 200ms var(--loci-ease)}
+.loci-composer__attach[aria-expanded=true] .loci-symbol{transform:rotate(45deg)}
+.loci-composer[data-reduce-motion=true] .loci-composer__attach .loci-symbol{transition:none}
+@media (prefers-reduced-motion:reduce){.loci-composer__attach .loci-symbol{transition:none}}
+
+/* Skill suggestions: the listbox stands on the pill's top edge and never takes focus, so the keys keep writing into the draft; the highlighted row is painted from aria-selected because no row is ever focused. */
+.loci-composer__editor > .loci-composer__suggestions { position: absolute; left: 0; bottom: calc(100% + var(--loci-size-8)); width: min(100%, var(--loci-size-340)); min-width: 0; max-width: calc(100vw - var(--loci-size-16)); max-height: min(var(--loci-size-250), 40dvh); margin: 0; padding: var(--loci-size-6); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.loci-composer__suggestion .loci-composer__suggestion-name { overflow: hidden; font-weight: var(--loci-weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.loci-composer__suggestion .loci-composer__suggestion-detail { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.loci-composer__suggestion[aria-selected="true"] { background: var(--loci-menu-active); color: var(--loci-menu-active-ink); }
+.loci-composer__suggestion[aria-selected="true"] .loci-menu__detail { color: inherit; opacity: .8; }
+@media (forced-colors: active) { .loci-composer__suggestion[aria-selected="true"] { outline: var(--loci-size-2) solid Highlight; outline-offset: calc(-1 * var(--loci-size-2)); } }
+.loci-composer[data-input-mode="touch"] .loci-composer__suggestion { min-height: var(--loci-size-44); }
+
+/* Thinking mode chips */
+.loci-composer__thinking { display: flex; align-items: center; gap: var(--loci-size-6); min-width: 0; margin: 0 var(--loci-size-16); padding: var(--loci-size-7) var(--loci-size-10); border-radius: var(--loci-radius-capsule); background: color-mix(in srgb, var(--loci-text-primary) 5%, transparent); color: var(--loci-text-secondary); font: var(--loci-type-caption-weight) var(--loci-type-caption-size)/normal var(--loci-font); user-select: none; -webkit-user-select: none; }
+.loci-composer__thinking-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loci-composer__thinking-spacer { flex: 1 0 var(--loci-size-4); }
+.loci-composer__thinking[data-web="true"] { background: color-mix(in srgb, var(--loci-text-primary) 5%, transparent); }
+.loci-composer__web-symbol { color: var(--loci-text-primary); }
+.loci-composer__thinking .loci-symbol-fallback { display: block; width: var(--loci-type-caption-size); height: var(--loci-type-caption-size); }
+
+/* Attachment recovery */
+.loci-composer__attachment-recovery { display: flex; align-items: center; gap: var(--loci-size-10); margin: 0 var(--loci-size-16); color: var(--loci-text-secondary); font: var(--loci-type-caption-weight) var(--loci-type-caption-size)/1.4 var(--loci-font); }
+.loci-composer__attachment-recovery > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* The microphone, the Conversation Mode toggle and the + stay inside the field, with no bezel or fill: their boxes reach the field's edge, so a fill would paint over its border. Hover and press change only their ink, from the field's secondary ink to its primary ink. */
+.loci-composer__editor .loci-composer__voice { position: absolute; right: calc(var(--loci-size-2) + var(--loci-editor-gutter)); bottom: 0; z-index: 2; display: flex; align-items: flex-end; }
+#dictate-message::before, #conversation-mode-toggle::before, #attach-message::before, #images-add-photo::before { background: transparent; border: 0; box-shadow: none; }
+.loci-composer__editor .composer-large-draft { right: calc(var(--loci-editor-trailing) + var(--loci-editor-gutter)); }
+.loci-composer__editor:has(> #composer-input):has(.composer-large-draft) { --loci-editor-bottom: calc(var(--loci-size-11) + var(--loci-size-28)); }
+/* One extra control in the pill widens the reserved gutter by its own width. */
+.loci-composer__editor:has(.loci-composer__voice > :not(.loci-composer__dictate)) { --loci-editor-trailing: calc(var(--loci-size-44) + var(--loci-size-43) + var(--loci-size-4)); }
+/* At narrow widths, voice actions use the pill's lower row instead of squeezing text. The + keeps its offset from the field's bottom edge, so it stands at the start of that row, and the draft takes the whole width above it. */
+@container composer (max-width: 480px) {
+    .loci-composer__editor:has(> #composer-input) { --loci-editor-leading: var(--loci-size-18); --loci-editor-trailing: var(--loci-size-18); --loci-editor-bottom: calc(var(--loci-size-44) + var(--loci-size-11)); }
+    .loci-composer__editor:has(> #composer-input):has(.composer-large-draft) { --loci-editor-bottom: calc(var(--loci-size-44) + var(--loci-size-11) + var(--loci-size-28)); }
+    .loci-composer__editor:has(> #composer-input) .composer-large-draft { right: var(--loci-size-8); bottom: calc(var(--loci-size-44) + var(--loci-size-4)); max-width: calc(100% - var(--loci-size-16)); overflow: hidden; text-overflow: ellipsis; }
+    .loci-dock .loci-composer__editor:has(> #composer-input) { --loci-editor-leading: 0px; --loci-editor-trailing: var(--loci-size-2); --loci-editor-bottom: var(--loci-size-1); }
+    .loci-dock .loci-composer__editor:has(> #composer-input):has(.composer-large-draft) { --loci-editor-bottom: calc(var(--loci-size-6) + var(--loci-size-28)); }
+    .loci-dock .loci-composer__editor:has(> #composer-input) .composer-large-draft { bottom: var(--loci-size-7); }
+}
+.loci-composer__send[data-model-recovery="true"] {
+    --loci-button-fill: color-mix(in srgb, var(--loci-bg-card) var(--loci-opacity-disabled-fill), transparent);
+    --loci-button-stroke: var(--loci-separator);
+    color: var(--loci-text-tertiary);
+    box-shadow: none;
+}
+.loci-composer__send[data-model-recovery="true"] { --loci-button-image: none; }
+#dictate-message[data-dictation-active="true"] {
+  color: var(--loci-text-primary);
+}
+
+/* Send: the draft leaves with its flying copy, and the field reads empty from the same frame. */
+/* Send and Stop trade places like a symbol replace: the arriving control springs up from below its size. */
+:is(.loci-composer__actions > :is(.loci-composer__send, .loci-composer__stop), .loci-composer__halt > .loci-composer__stop) { transition: background-color 120ms var(--loci-ease), color 120ms var(--loci-ease), opacity 150ms var(--loci-ease), box-shadow 150ms var(--loci-ease), transform 150ms var(--loci-ease); }
+:is(.loci-composer__actions > :is(.loci-composer__send, .loci-composer__stop), .loci-composer__halt > .loci-composer__stop, .loci-dock #dictate-message[data-arrives="true"]):not([hidden]) { animation: loci-composer-control-arrive 180ms var(--loci-ease) backwards; }
+:is(.loci-composer__actions > :is(.loci-composer__send, .loci-composer__stop), .loci-composer__halt > .loci-composer__stop):enabled:active { transform: scale(.95); }
+@keyframes loci-composer-control-arrive { from { opacity: 0; transform: scale(.92); } }
+/* The placeholder returns once the draft has gone. */
+.loci-composer__placeholder:not([hidden]) { animation: loci-composer-placeholder-return 200ms var(--loci-ease) 90ms backwards; }
+@keyframes loci-composer-placeholder-return { from { opacity: 0; } }
+/* Model switch: the model's name in small accent text at the start of the status bar. It has no fill, edge, mark or glow, and it is the control that opens the quick model picker. Hover, press and an open picker change only its ink, and focus adds only the ring: no state changes its size or place, so the name never moves under the pointer. */
+.loci-model-switch.loci-button { --loci-button-fill: transparent; --loci-button-stroke: transparent; --loci-button-image: none; min-width: 0; max-width: 100%; height: var(--loci-size-20); min-height: 0; padding: 0 var(--loci-size-6); border-radius: var(--loci-size-6); color: var(--loci-accent); font: var(--loci-weight-medium) var(--loci-size-12)/var(--loci-size-16) var(--loci-font); transition: color 120ms ease-out; }
+.loci-model-switch.loci-button[data-input-mode="touch"] { height: var(--loci-size-44); min-height: 0; padding-block: 0; }
+.loci-model-switch.loci-button:disabled { color: var(--loci-text-tertiary); }
+.loci-model-switch__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loci-status-bar .loci-model-switch.loci-button:enabled:is(:hover, :active)::before { background-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .loci-model-switch.loci-button:enabled:hover:not([aria-disabled="true"], [data-input-mode="touch"]) { color: var(--loci-text-primary); } }
+.loci-model-switch.loci-button:enabled:is(:active, [aria-expanded="true"]) { color: var(--loci-text-primary); }
+/* The status bar's row is one small row tall, and as tall as a touch target with touch input. The settings launcher rises by this height when the bar is on the page. */
+:root { --loci-status-bar-height: var(--loci-size-28); }
+.loci-shell[data-input-mode="touch"] { --loci-status-bar-height: var(--loci-size-44); }
+.loci-status-bar { display: flex; align-items: center; gap: var(--loci-size-12); min-width: 0; min-height: var(--loci-status-bar-height); padding: 0 var(--loci-size-12); box-sizing: border-box; color: var(--loci-text-secondary); font: var(--loci-weight-medium) var(--loci-size-11)/var(--loci-size-16) var(--loci-font); white-space: nowrap; }
+.loci-status-bar > * { position: relative; }
+/* The start of the bar keeps its content's width while there is room. In a narrow bar the model name gives up its width first and ends in an ellipsis. */
+.loci-status-bar__leading { display: flex; align-items: center; gap: var(--loci-size-8); flex: 0 1 auto; min-width: 0; }
+.loci-status-bar__leading > .loci-model-switch.loci-button { flex: 0 1 auto; }
+/* The meter's slot takes the room that the start of the bar leaves. It is a size container, so the meter's narrow-container rules drop its sparklines, then its labels, then the meter, and the meter never pushes the model switch out of a narrow bar. */
+.loci-status-bar__meter { display: flex; align-items: center; flex: 1 1 0; min-width: 0; container-type: inline-size; }
+.loci-status-bar__version { flex: 0 1 auto; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+/* Context reading: the used tokens and the window in short form, after a small accent line on a gray track that fills with the share in use. The numbers are tabular, so the reading does not move when a digit changes. Near a full window the reading takes the primary ink. */
+.loci-context-usage { display: flex; align-items: center; gap: var(--loci-size-6); flex: none; color: var(--loci-text-secondary); font-variant-numeric: tabular-nums; cursor: default; }
+.loci-context-usage__track { display: block; flex: none; width: var(--loci-size-24); height: var(--loci-size-3); border-radius: var(--loci-size-2); background: var(--loci-line-track-ink); overflow: hidden; }
+.loci-context-usage__fill { display: block; height: 100%; border-radius: inherit; background: var(--loci-accent); }
+.loci-context-usage[data-tone="full"] { color: var(--loci-text-primary); }
+.loci-kv-meters { display: flex; align-items: center; gap: var(--loci-size-8); flex: 0 1 auto; min-width: 0; max-width: 40vw; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.loci-scheduled-tasks { display: flex; align-items: center; gap: var(--loci-size-4); flex: none; color: var(--loci-text-secondary); }
+.loci-scheduled-task { display: inline-flex; align-items: center; cursor: default; }
+.loci-scheduled-task__clock { --loci-symbol-width: var(--loci-size-12); --loci-symbol-height: var(--loci-size-12); flex: none; }
+.loci-context-usage:not([data-origin="active"]) .loci-context-usage__track { background: var(--loci-separator); }
+.loci-context-usage[data-origin="active-subagent"] .loci-context-usage__fill { background: var(--loci-text-primary); }
+.loci-context-usage[data-origin="inactive"] .loci-context-usage__fill { background: var(--loci-text-secondary); }
+.loci-context-usage[data-origin="other"] .loci-context-usage__fill { background: var(--loci-text-tertiary); }
+.loci-context-usage:is([data-origin="inactive"], [data-origin="other"], [data-origin="none"]) { color: var(--loci-text-tertiary); }
+
+:root { --loci-dock-radius: var(--loci-size-22); --loci-dock-width: 760px; --loci-dock-lines: 12; }
+.loci-composer[data-dock="true"] { gap: var(--loci-size-8); }
+.loci-dock { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--loci-size-6); box-sizing: border-box; width: 100%; max-width: var(--loci-dock-width); margin: 0 auto var(--loci-size-6); padding: var(--loci-size-14) var(--loci-size-12) var(--loci-size-10) var(--loci-size-16); border-radius: var(--loci-dock-radius); background: var(--loci-bg-card); box-shadow: 0 0 0 var(--loci-size-1) var(--loci-separator), 0 var(--loci-size-8) 26px -14px var(--loci-lift); }
+.loci-dock .loci-documents { padding-inline: 0; }
+.loci-dock > .loci-dock__reach { position: absolute; inset: 0; z-index: -1; border-radius: inherit; -webkit-tap-highlight-color: transparent; }
+.loci-dock:has(> .loci-dock__reach) .loci-composer__row { pointer-events: none; }
+.loci-dock:has(> .loci-dock__reach) .loci-composer__row > * { pointer-events: auto; }
+.composer-region .loci-dock .loci-composer__field { margin-inline: 0; }
+#composer-drop-zone .loci-dock .loci-composer__field { position: static; }
+.composer-region .loci-dock .loci-composer__editor { --loci-text-primary: var(--loci-page-text-primary); --loci-text-secondary: var(--loci-page-text-secondary); --loci-text-tertiary: var(--loci-page-text-tertiary); --loci-separator: var(--loci-page-separator); --loci-bg-card: var(--loci-page-bg-card); --loci-bg-input: var(--loci-page-bg-input); --loci-chip-fill: var(--loci-page-chip-fill); --loci-composer-text-color: var(--loci-page-text-primary); --loci-composer-float: 0 0 transparent; --loci-editor-top: var(--loci-size-2); --loci-editor-leading: 0px; --loci-editor-trailing: var(--loci-size-2); --loci-editor-bottom: var(--loci-size-1); min-height: calc(var(--loci-editor-top) + var(--loci-size-24) + var(--loci-editor-bottom)); max-height: min(40dvh, calc(var(--loci-editor-top) + var(--loci-dock-lines) * var(--loci-size-24) + var(--loci-editor-bottom))); border-radius: 0; color: var(--loci-text-primary); font: var(--loci-size-16)/var(--loci-size-24) var(--loci-font); letter-spacing: normal; }
+.composer-region .loci-dock .loci-composer__editor::before { display: none; }
+.loci-dock .loci-composer__editor::after { min-height: var(--loci-size-24); letter-spacing: inherit; }
+.loci-dock .loci-composer__editor:has(> #composer-input):has(.composer-large-draft) { --loci-editor-bottom: calc(var(--loci-size-6) + var(--loci-size-28)); }
+.loci-dock .loci-composer__input { color: var(--loci-text-primary); font: inherit; line-height: var(--loci-size-24); letter-spacing: inherit; }
+.composer-region .loci-dock .loci-composer__input::selection { background: var(--loci-highlight); color: var(--loci-text-primary); }
+.loci-dock .loci-composer__placeholder { color: var(--loci-text-secondary); font: inherit; line-height: var(--loci-size-24); letter-spacing: inherit; }
+.loci-composer[data-dock="true"] > :is(.loci-composer__status, .loci-composer__error, .loci-composer__attachment-recovery, .loci-composer__thinking) { display: flex; align-items: center; gap: var(--loci-size-10); box-sizing: border-box; width: 100%; max-width: var(--loci-dock-width); min-height: 40px; margin: 0 auto; padding: var(--loci-size-8) var(--loci-size-10) var(--loci-size-8) var(--loci-size-14); border-radius: var(--loci-size-14); background: var(--loci-bg-card); box-shadow: 0 0 0 var(--loci-size-1) var(--loci-separator), 0 var(--loci-size-6) var(--loci-size-18) color-mix(in srgb, var(--loci-shadow-ink) 8%, transparent); color: var(--loci-text-primary); font: var(--loci-weight-regular) 13.5px/1.35 var(--loci-font); text-align: start; animation: loci-dock-notice 220ms cubic-bezier(.23, 1, .32, 1); }
+.loci-composer[data-dock="true"] > :is(.loci-composer__attachment-recovery, .loci-composer__thinking) > span:not(.loci-symbol) { flex: 1; min-width: 0; }
+.loci-composer[data-dock="true"] .loci-composer__notice-symbol, .loci-composer[data-dock="true"] > .loci-composer__thinking > .loci-symbol { --loci-symbol-width: var(--loci-size-16); --loci-symbol-height: var(--loci-size-16); flex: none; width: var(--loci-size-16); height: var(--loci-size-16); color: var(--loci-text-secondary); }
+.loci-composer[data-dock="true"] > :is(.loci-composer__error, .loci-composer__attachment-recovery) .loci-composer__notice-symbol { color: var(--loci-danger); }
+.loci-composer[data-dock="true"] > .loci-composer__thinking > .loci-symbol { color: var(--loci-accent); }
+.loci-bottom-panel:has(.loci-dock) .loci-notice[data-style=banner] { align-items: center; gap: var(--loci-size-10); box-sizing: border-box; width: min(var(--loci-dock-width), calc(100% - var(--loci-size-40))); max-width: none; min-height: 40px; margin: 0 auto calc(-1 * var(--loci-size-4)); padding: var(--loci-size-8) var(--loci-size-10) var(--loci-size-8) var(--loci-size-14); border-radius: var(--loci-size-14); background: var(--loci-bg-card); box-shadow: 0 0 0 var(--loci-size-1) var(--loci-separator), 0 var(--loci-size-6) var(--loci-size-18) color-mix(in srgb, var(--loci-shadow-ink) 8%, transparent); color: var(--loci-text-primary); font: var(--loci-weight-regular) 13.5px/1.35 var(--loci-font); animation: loci-dock-notice 220ms cubic-bezier(.23, 1, .32, 1); }
+.loci-bottom-panel:has(.loci-dock) .loci-notice[data-style=banner] > .loci-symbol { --loci-symbol-width: var(--loci-size-16); --loci-symbol-height: var(--loci-size-16); flex: none; }
+.loci-bottom-panel:has(.loci-dock) .composer-policy-notice > .loci-symbol { color: var(--loci-danger); }
+.loci-bottom-panel:has(.loci-dock) .composer-policy-notice .loci-symbol-fallback { width: var(--loci-size-16); height: var(--loci-size-16); }
+@keyframes loci-dock-notice { from { opacity: 0; transform: translateY(var(--loci-size-6)) scale(.985); } }
+.loci-dock .loci-composer__row { display: flex; align-items: center; gap: var(--loci-size-8); min-width: 0; min-height: 34px; }
+.loci-dock .loci-composer__spacer { flex: 1; }
+.loci-dock .loci-composer__attach.loci-button { width: var(--loci-size-32); height: var(--loci-size-32); margin-left: calc(-1 * var(--loci-size-6)); border-radius: var(--loci-size-9); color: var(--loci-text-secondary); }
+.loci-dock .loci-composer__dictate.loci-button { width: var(--loci-size-26); height: var(--loci-size-26); color: var(--loci-text-secondary); }
+.loci-shell[data-layout="expanded"][data-input-mode="touch"] .loci-dock .loci-composer__dictate.loci-button { --loci-button-hit-inset: 0px; width: var(--loci-size-32); height: var(--loci-size-32); min-width: 0; min-height: 0; }
+.loci-shell[data-layout="expanded"][data-input-mode="touch"] .loci-dock .loci-composer__dictate.loci-button:not([aria-busy="true"])::after { content: ""; position: absolute; inset: calc((var(--loci-size-32) - var(--loci-size-44)) / 2); }
+.loci-dock .loci-composer__send.loci-button { --loci-button-fill: var(--loci-send); --loci-button-stroke: transparent; --loci-button-image: none; flex: none; width: 34px; height: 34px; border-radius: 50%; color: var(--loci-send-ink); box-shadow: none; transition: opacity .2s var(--loci-ease), transform .2s var(--loci-ease); }
+.loci-dock .loci-composer__send.loci-button:enabled:not([data-model-recovery="true"]) { --loci-button-stroke: transparent; }
+.loci-dock .loci-composer__send.loci-button:disabled { color: var(--loci-send-ink); opacity: .4; }
+.loci-dock .loci-composer__send.loci-button:disabled::before { background-color: var(--loci-send); background-image: none; }
+.loci-dock .loci-composer__send.loci-button:not([data-mode="recover"]):enabled:active { transform: scale(.92); }
+.loci-dock .loci-composer__send.loci-button[data-mode="voice"][aria-pressed="true"] { box-shadow: 0 0 0 var(--loci-size-3) color-mix(in srgb, var(--loci-send) 35%, transparent); }
+.loci-dock .loci-composer__send.loci-button[data-mode="recover"] { width: auto; height: var(--loci-size-32); min-height: var(--loci-size-32); padding: 0 var(--loci-size-12); border-radius: var(--loci-size-9); font: var(--loci-weight-semibold) 13.5px/1 var(--loci-font); }
+.loci-dock .loci-composer__send[data-mode="recover"] .loci-symbol { --loci-symbol-width: var(--loci-size-14); --loci-symbol-height: var(--loci-size-14); }
+@media (hover: hover) and (pointer: fine) {
+  .loci-dock #send-message:not([data-mode="recover"]):enabled:hover::before { --loci-button-stroke: transparent; background-color: var(--loci-send); }
+  .loci-dock #attach-message:enabled:hover::before { background-color: var(--loci-bg-input); }
+  .loci-dock #toggle-model-picker:enabled:hover::before { background-color: var(--loci-highlight); }
+  .loci-dock #web-search-chip:enabled:hover::before { background-color: var(--loci-bg-input); }
+  .loci-dock #web-search-chip[aria-pressed="true"]:enabled:hover::before { background-color: var(--loci-highlight); }
+}
+.loci-dock #send-message:not([data-mode="recover"]):enabled:active::before { --loci-button-stroke: transparent; background-color: var(--loci-send); }
+.loci-composer__glyph { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.6) rotate(-20deg); transition: opacity .2s var(--loci-ease), transform .28s var(--loci-ease); }
+.loci-composer__glyph .loci-symbol { --loci-symbol-width: var(--loci-size-18); --loci-symbol-height: var(--loci-size-18); }
+.loci-composer__send[data-mode="voice"] .loci-composer__glyph[data-glyph="voice"], .loci-composer__send[data-mode="send"] .loci-composer__glyph[data-glyph="send"], .loci-composer__send[data-mode="stop"] .loci-composer__glyph[data-glyph="stop"] { opacity: 1; transform: none; }
+:is(.loci-dock, .loci-imk) .loci-model-switch.loci-button { --loci-button-fill: var(--loci-bg-input); --loci-button-stroke: transparent; flex: 0 1 auto; gap: var(--loci-size-5); height: var(--loci-size-30); padding: 0 var(--loci-size-9) 0 var(--loci-size-10); border-radius: var(--loci-size-9); color: var(--loci-text-primary); font: var(--loci-weight-semibold) var(--loci-size-14)/1 var(--loci-font); }
+.loci-dock .loci-model-switch.loci-button[data-form="chooser"] { gap: var(--loci-size-6); height: var(--loci-size-32); padding: 0 var(--loci-size-12); font-size: 13.5px; }
+.loci-shell[data-ipad="true"][data-layout="expanded"] .loci-dock :is(.loci-model-switch, .loci-composer__chip, .loci-thinking-control).loci-button { height: var(--loci-size-44); min-height: var(--loci-size-44); align-items: center; border-radius: var(--loci-size-16); }
+.loci-shell[data-ipad="true"][data-layout="expanded"] .loci-dock :is(.loci-model-switch__chevron, .loci-thinking-control__chevron) { --loci-symbol-width: var(--loci-size-12); --loci-symbol-height: var(--loci-size-12); align-self: center; }
+.loci-dock .loci-model-switch__symbol { --loci-symbol-width: var(--loci-size-14); --loci-symbol-height: var(--loci-size-14); flex: none; }
+:is(.loci-dock, .loci-imk) .loci-model-switch.loci-button:disabled { color: var(--loci-text-tertiary); }
+.loci-dock .loci-model-switch__job { flex: none; white-space: nowrap; }
+.loci-dock .loci-model-switch__job + .loci-model-switch__label { color: var(--loci-text-secondary); font-weight: var(--loci-weight-regular); }
+:is(.loci-dock, .loci-imk) .loci-model-switch__chevron { --loci-symbol-width: var(--loci-size-14); --loci-symbol-height: var(--loci-size-14); color: var(--loci-text-secondary); }
+.loci-dock .loci-model-switch__ring { flex: none; width: var(--loci-size-14); height: var(--loci-size-14); transform: rotate(-90deg); }
+.loci-model-switch__ring circle { fill: none; stroke-width: 2.2; }
+.loci-model-switch__ring-track { stroke: color-mix(in srgb, var(--loci-text-primary) 15%, transparent); }
+.loci-model-switch__ring-fill { stroke: var(--loci-send); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--loci-model-switch-progress, 0)); }
+.loci-model-switch__ring[data-loading="true"] { flex: none; width: var(--loci-size-14); height: var(--loci-size-14); transform: rotate(-90deg); animation: loci-model-switch-loading 900ms linear infinite; }
+.loci-model-switch__ring[data-loading="true"] .loci-model-switch__ring-fill { stroke-dashoffset: 72; }
+.loci-model-switch__ring[data-still="true"] { animation: none; }
+@keyframes loci-model-switch-loading { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@media (prefers-reduced-motion: reduce) { .loci-model-switch__ring[data-loading="true"] { animation: none; } }
+.loci-dock #toggle-model-picker:enabled:is(:active, [aria-expanded="true"])::before { background-color: var(--loci-highlight); }
+.loci-dock .loci-composer__chip.loci-button { --loci-button-fill: transparent; --loci-button-stroke: transparent; --loci-button-image: none; flex: none; gap: var(--loci-size-6); height: var(--loci-size-30); min-height: 0; padding: 0 var(--loci-size-11) 0 var(--loci-size-9); border-radius: var(--loci-size-9); color: var(--loci-text-secondary); font: var(--loci-weight-medium) var(--loci-size-14)/1 var(--loci-font); white-space: nowrap; transition: color .16s var(--loci-ease); }
+.loci-dock .loci-composer__chip.loci-button::before { transition: background-color .16s var(--loci-ease); }
+.loci-dock .loci-composer__chip.loci-button[aria-pressed="true"] { --loci-button-fill: var(--loci-highlight); color: var(--loci-text-primary); }
+.loci-dock #chat-access[aria-pressed="true"] { --loci-button-fill: color-mix(in srgb, var(--loci-danger) 12%, transparent); color: var(--loci-danger); }
+.loci-dock .loci-composer__chip .loci-symbol { --loci-symbol-width: var(--loci-size-18); --loci-symbol-height: var(--loci-size-18)

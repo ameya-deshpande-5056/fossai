@@ -1,0 +1,225 @@
+            CREATE TABLE IF NOT EXISTS pending_hf (
+---
+                CREATE TABLE IF NOT EXISTS registrations (account TEXT PRIMARY KEY, record TEXT NOT NULL);src\harness\tools\extensions\answer.rs
+---
+CREATE TABLE IF NOT EXISTS memory_vector_scrubbed (singleton INTEGER PRIMARY KEY CHECK(singleton = 1))SELECT EXISTS (SELECT 1 FROM memory_vector_scrubbed)INSERT OR IGNORE INTO memory_vector_scrubbed (singleton) VALUES (1)memory_vectorsSELECT id, payload, keywords FROM memory_vectors WHERE id = ?1SELECT id, payload, keywords FROM memory_vectorsSELECT embedding FROM memory_vectors_embeddings WHERE rowid = ?1SELECT d.id, e.rowid, e.embedding FROM memory_vectors d JOIN memory_vectors_embedding_map m ON m.document_rowid = d.rowid JOIN memory_vectors_embeddings e ON e.rowid = m.embedding_rowid
+---
+CREATE TABLE IF NOT EXISTS draft_actions (turn TEXT NOT NULL, request TEXT NOT NULL, draft TEXT NOT NULL, PRIMARY KEY (turn, request));SELECT record FROM drafts WHERE id = ?1UPDATE drafts SET record = ?2 WHERE id = ?1CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, record TEXT NOT NULL); PRAGMA user_version = 5;UPDATE drafts SET record = json_set(record, '$.state', json_object('Uncertain', json_extract(record, '$.state.Dispatching'))) WHERE json_type(record, '$.state.Dispatching') IS NOT NULLSELECT model FROM mail_embedding_index WHERE id = 1
+---
+CREATE TABLE IF NOT EXISTS mail_embedding_index (
+---
+         CREATE TABLE IF NOT EXISTS mail_embedding_documents (
+---
+         CREATE TABLE IF NOT EXISTS mail_embedding_vectors (
+---
+         PRAGMA user_version = 11;SELECT (SELECT count(*) FROM messages), count(*), coalesce(sum(body_available), 0) FROM mail_embedding_documentsDELETE FROM draft_attachments WHERE draft = ?1 AND id = ?2CREATE TABLE IF NOT EXISTS draft_attachments (
+---
+ALTER TABLE account ADD COLUMN query_revision INTEGER NOT NULL DEFAULT 0
+---
+             CREATE INDEX message_order ON messages(json_extract(record, '$.received_ms') DESC, id);
+---
+CREATE TABLE IF NOT EXISTS mail_changes (id TEXT PRIMARY KEY, message TEXT NOT NULL, record TEXT NOT NULL); CREATE INDEX IF NOT EXISTS changes_message ON mail_changes(message); PRAGMA user_version = 6;UPDATE mail_changes SET record = json_set(record, '$.state', 'Uncertain') WHERE json_extract(record, '$.state') = 'Dispatching'CREATE TABLE IF NOT EXISTS folder_creations (id TEXT PRIMARY KEY, record TEXT NOT NULL); PRAGMA user_version = 7;UPDATE folder_creations SET record = json_set(record, '$.state', 'Uncertain') WHERE json_extract(record, '$.state') = 'Dispatching'
+---
+DELETE FROM memberships WHERE container = ?1 AND message NOT IN (SELECT id FROM rebuild_messages) AND message NOT IN (SELECT id FROM rebuild_touched)INSERT OR IGNORE INTO rebuild_touched SELECT message FROM memberships WHERE container = ?1INSERT OR IGNORE INTO rebuild_touched VALUES (?1)SELECT record FROM rebuild WHERE id = ?1CREATE TABLE rebuild (id INTEGER PRIMARY KEY CHECK(id = 1), record TEXT NOT NULL);
+---
+             CREATE TABLE rebuild_messages (id TEXT PRIMARY KEY, record TEXT NOT NULL, containers TEXT NOT NULL);
+---
+             CREATE TABLE rebuild_touched (id TEXT PRIMARY KEY);
+---
+             PRAGMA user_version = 2;PRAGMA application_idCREATE TABLE account (
+---
+             CREATE TABLE containers (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+---
+             CREATE TABLE messages (
+---
+             CREATE TABLE memberships (
+---
+             CREATE INDEX container_messages ON memberships(container, message);
+---
+             CREATE TABLE streams (id TEXT PRIMARY KEY, progress TEXT NOT NULL);
+---
+             CREATE TABLE tombstones (id TEXT PRIMARY KEY);
+---
+             CREATE VIRTUAL TABLE search USING fts5(message UNINDEXED, subject, sender, body);
+---
+         FROM messages WHERE id = ?1SELECT generation, active FROM account WHERE id = 1SELECT record, body FROM messages WHERE id = ?1SELECT container FROM memberships WHERE message = ?1 ORDER BY containerSELECT progress FROM streams WHERE id = ?1SELECT record FROM draft_preparations WHERE id = ?1UPDATE draft_preparations SET record = json_set(record, '$.state', 'Dispatched') WHERE id = ?1CREATE TABLE IF NOT EXISTS draft_preparations (id TEXT PRIMARY KEY, record TEXT NOT NULL); PRAGMA user_version = 9;
+---
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_words USING fts5(
+---
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_grams USING fts5(
+---
+CREATE TABLE IF NOT EXISTS memory_vectors (id TEXT PRIMARY KEY, payload TEXT NOT NULL, keywords TEXT NOT NULL);
+---
+                     CREATE INDEX IF NOT EXISTS idx_memory_vectors_id ON memory_vectors(id);
+---
+                     CREATE VIRTUAL TABLE IF NOT EXISTS memory_vectors_embeddings USING vec0(embedding float[
+---
+                     CREATE TABLE IF NOT EXISTS memory_vectors_embedding_map (embedding_rowid INTEGER PRIMARY KEY AUTOINCREMENT, document_rowid INTEGER NOT NULL);
+---
+                     CREATE INDEX IF NOT EXISTS idx_memory_vectors_embedding_map_document_rowid ON memory_vectors_embedding_map(document_rowid);
+---
+                     CREATE TABLE IF NOT EXISTS memory_vector_revision (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), identity TEXT NOT NULL);
+---
+written by the usersaved automaticallyauthor unknownFULLALTER TABLE memories ADD COLUMN preference INTEGER NOT NULL DEFAULT 0 CHECK (preference IN (0, 1))
+---
+-----begin bearer SELECT revision, next_id FROM memory_meta WHERE singleton = 1SELECT id, revision, key, value, keywords, created_at_ms, updated_at_ms, writer, conversation_id, message_id, preference FROM memoriesSELECT id, origin FROM memory_native_originsSELECT count(*) FROM sqlite_masterCREATE TABLE IF NOT EXISTS memory_text_scrubbed (singleton INTEGER PRIMARY KEY CHECK(singleton = 1))SELECT EXISTS (SELECT 1 FROM memory_text_scrubbed)VACUUMINSERT OR IGNORE INTO memory_text_scrubbed (singleton) VALUES (1)
+---
+CREATE TABLE memory_meta (
+---
+CREATE TABLE memories (
+---
+CREATE TABLE memory_native_origins (
+---
+CREATE TABLE IF NOT EXISTS texts(
+---
+CREATE TABLE IF NOT EXISTS headings(
+---
+CREATE TABLE IF NOT EXISTS chunks(
+---
+CREATE INDEX IF NOT EXISTS chunk_starts ON chunks(text, start);
+---
+CREATE VIRTUAL TABLE IF NOT EXISTS chunk_words USING fts5(
+---
+CREATE TABLE IF NOT EXISTS chunk_vectors(
+---
+DELETE FROM conversations WHERE id = ?1CREATE TABLE history (
+---
+     CREATE TABLE fields (
+---
+     CREATE TABLE entries (
+---
+     CREATE TABLE conversations (
+---
+     CREATE TABLE messages (
+---
+     ) WITHOUT ROWID;the revision is exhaustedINSERT INTO history(singleton, revision) VALUES (1, ?1) ON CONFLICT(singleton) DO UPDATE SET revision = excluded.revisiona message is missing a partCREATE TABLE message_parts (
+---
+         CREATE TABLE checkpoints (
+---
+         CREATE TABLE run_parts (
+---
+PRAGMA user_versionCREATE INDEX pending_bodies ON messages(json_extract(record, '$.received_ms') DESC, id)
+---
+        CREATE TABLE IF NOT EXISTS native_send_attempts (id TEXT PRIMARY KEY);INSERT OR IGNORE INTO native_send_attempts(id) VALUES (?1)
+---
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+---
+CREATE TABLE IF NOT EXISTS roots (path TEXT PRIMARY KEY, extensions TEXT NOT NULL, indexed_at TEXT);
+---
+CREATE TABLE IF NOT EXISTS files (
+---
+CREATE TABLE IF NOT EXISTS chunks (
+---
+CREATE INDEX IF NOT EXISTS chunks_of_file ON chunks (file_id);
+---
+CREATE TABLE IF NOT EXISTS vectors (chunk_id INTEGER PRIMARY KEY, vector BLOB NOT NULL);
+---
+CREATE VIRTUAL TABLE IF NOT EXISTS chunk_words USING fts5(
+---
+PRAGMA table_info(files)ALTER TABLE files ADD COLUMN changed_ns INTEGERSELECT COUNT(*) FROM chunksINSERT OR REPLACE INTO meta (key, value) VALUES ('vectors', ?1)SELECT f.id, f.path, f.size, f.mtime_ns, f.sha256, f.error, COUNT(c.id), f.changed_ns FROM files f LEFT JOIN chunks c ON c.file_id = f.id GROUP BY f.idSELECT path, extensions, indexed_at FROM roots ORDER BY path
+---
+            PRAGMA cache_size=-256;CREATE TABLE IF NOT EXISTS telemetry_delivery_state (
+---
+            CREATE TABLE IF NOT EXISTS telemetry_activity (
+---
+            CREATE TABLE IF NOT EXISTS telemetry_activity_pause (
+---
+            CREATE TABLE IF NOT EXISTS telemetry_participation (
+---
+            singleton INTEGER PRIMARY KEY CHECK(singleton=1), day INTEGER NOT NULL);telemetry_outboxtelemetry_outbox_typed_v1CREATE TABLE IF NOT EXISTS telemetry_outbox_typed_v2 (
+---
+            CREATE INDEX IF NOT EXISTS telemetry_outbox_age
+---
+             SELECT 1, day FROM telemetry_activity WHERE day <= ?1 ORDER BY day DESC LIMIT 1DELETE FROM telemetry_activity WHERE day <= ?1UPDATE telemetry_delivery_state SET consent_excluded=consent_excluded+(SELECT count(*) FROM telemetry_outbox_typed_v2),failures=0,due=0DELETE FROM telemetry_outbox_typed_v2INSERT OR REPLACE INTO telemetry_consent(singleton, generation) VALUES (1, ?1)CREATE TABLE IF NOT EXISTS telemetry_consent (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), generation TEXT NOT NULL);SELECT generation FROM telemetry_consent WHERE singleton = 1INSERT INTO telemetry_participation(singleton, day) VALUES(1, ?1)
+---
+CREATE TABLE x( name       TEXT, path       TEXT, pageno     INTEGER, pagetype   TEXT, ncell      INTEGER, payload    INTEGER, unused     INTEGER, mx_payload INTEGER, pgoffset   INTEGER, pgsize     INTEGER, schema     TEXT HIDDEN, aggregate  BOOLEAN HIDDEN)
+---
+CREATE TABLE x
+---
+CREATE TABLE %Q.'%q_%q'(%s)%s
+---
+CREATE TABLE "%w"."%w_rowid"(rowid INTEGER PRIMARY KEY,nodeno
+---
+CREATE TABLE x(%.*s INT
+---
+CREATE VIRTUAL TABLE %T
+---
+ALTER TABLE %Q.'%q_content'  RENAME TO '%q_content';
+---
+ALTER TABLE %Q.'%q_stat'  RENAME TO '%q_stat';
+---
+ALTER TABLE %Q.'%q_segments' RENAME TO '%q_segments';
+---
+ALTER TABLE %Q.'%q_%s' RENAME TO '%q_%s';
+---
+ALTER TABLE %Q.'%q_segdir'   RENAME TO '%q_segdir';
+---
+ALTER TABLE %Q.'%q_docsize'  RENAME TO '%q_docsize';
+---
+CREATE TABLE "%w"."%w_info" (key text primary key, value any)
+---
+CREATE TABlE vocab(term, doc, cnt)
+---
+CREATE TABlE vocab(term, col, doc, cnt)
+---
+CREATE TABlE vocab(term, doc, col, offset)
+---
+CREATE TABLE %Q.%s(%s)
+---
+CREATE TABLE %Q.'%q_content'(%s)
+---
+CREATE TABLE %Q.sqlite_sequence(name,seq)
+---
+CREATE TABLE x(input, token, start, end, position)
+---
+CREATE TABLE x(vector, input hidden)
+---
+CREATE TABLE x(name, data, dimensions hidden, count hidden)
+---
+CREATE TABLE x(value, vector hidden)
+---
+CREATE TABLE x(vector, distance hidden, k hidden)
+---
+CREATE TABLE x(%s %Q HIDDEN, docid HIDDEN, %Q HIDDEN)
+---
+CREATE TABLE x(
+---
+CREATE TABLE "%w"."%w_chunks"(
+---
+CREATE TABLE "%w"."%w_auxiliary"( rowid integer PRIMARY KEY 
+---
+CREATE TABLE 
+---
+CREATE TABLE "%w"."%w_parent"(nodeno INTEGER PRIMARY KEY,parentnode);
+---
+);CREATE TABLE "%w"."%w_node"(nodeno INTEGER PRIMARY KEY,data);
+---
+CREATE TABLE "%w"."%w_metadatatext%02d"(rowid PRIMARY KEY, data TEXT);
+---
+CREATE TABLE "%w"."%w_rowids"(rowid INTEGER PRIMARY KEY AUTOINCREMENT,id,chunk_id INTEGER,chunk_offset INTEGER);
+---
+CREATE TABLE "%w"."%w_rowids"(rowid INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL,chunk_id INTEGER,chunk_offset INTEGER);
+---
+CREATE TABLE "%w"."%w_vector_chunks%02d"(rowid PRIMARY KEY,vectors BLOB NOT NULL);
+---
+CREATE TABLE "%w"."%w_chunks"(chunk_id INTEGER PRIMARY KEY AUTOINCREMENT,size INTEGER NOT NULL,validity BLOB NOT NULL,rowids BLOB NOT NULL);
+---
+CREATE TABLE "%w"."%w_metadatachunks%02d"(rowid PRIMARY KEY, data BLOB NOT NULL);
+---
+CREATE TABLE %Q.'%q_segments'(blockid INTEGER PRIMARY KEY, block BLOB);
+---
+CREATE TABLE %Q.'%q_docsize'(docid INTEGER PRIMARY KEY, size BLOB);
+---
+CREATE TABLE IF NOT EXISTS %Q.'%q_stat'(id INTEGER PRIMARY KEY, value BLOB);
+---
+CREATE TABLE %Q.'%q_segdir'(level INTEGER,idx INTEGER,start_block INTEGER,leaves_end_block INTEGER,end_block INTEGER,root BLOB,PRIMARY KEY(level, idx));
+---
+ALTER TABLE %Q.'%q_node'   RENAME TO "%w_node";ALTER TABLE %Q.'%q_parent' RENAME TO "%w_parent";ALTER TABLE %Q.'%q_rowid'  RENAME TO "%w_rowid";
+---
+CREATE TABLE x(type text,name text,tbl_name text,rootpage int,sql text)
+---
+CREATE TABLE x(key,value,type,atom,id,parent,fullkey,path,json HIDDEN,root HIDDEN)
+---
+CREATE TABLE x(term, col, documents, occurrences, languageid HIDDEN)
+---
+SELECT sql   FROM "%w".sqlite_schema WHERE sql LIKE 'CREATE INDEX %%' 

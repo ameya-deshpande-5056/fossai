@@ -1,0 +1,161 @@
+#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : enable
+// fossai Vulkan 1.1+ compute shader: winning high-occupancy packed Q8_0 matvec
+// Benchmarked on AMD Radeon Vega 7 (RADV RENOIR), LFM3-Omni-2B-Uncensored.Q8_0.gguf:
+//   v1 (byte loads + vkQueueWaitIdle + 6 barriers): 6.14 tok/s
+//   v2 (packed uint + Wave64 + fence + batch, ROWS=4): 8.42 tok/s
+//   v3 (packed uint + Wave64 + vec4 x-cache, ROWS=1): 12.13 tok/s
+//   v4 (packed uint + Wave64 + vec4 x-cache, ROWS=2): 13.63 tok/s (BEST — 2.22x vs v1)
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer WeightsQ8 { uint W_u32[]; };
+layout(std430, binding = 1) readonly buffer InputF32  { vec4 x4[]; };
+layout(std430, binding = 2) writeonly buffer OutputF32 { float y[]; };
+
+layout(push_constant) uniform PushConstants {
+    uint rows;
+    uint cols;
+    uint y_offset;
+} pc;
+
+const uint ROWS_PER_WG = 2u;
+
+float dot_q8_block_cached(uint boff, vec4 v0, vec4 v1, vec4 v2, vec4 v3, vec4 v4, vec4 v5, vec4 v6, vec4 v7) {
+    uint wi = boff >> 2;
+    uint w0 = W_u32[wi + 0u];
+    uint w1 = W_u32[wi + 1u];
+    uint w2 = W_u32[wi + 2u];
+    uint w3 = W_u32[wi + 3u];
+    uint w4 = W_u32[wi + 4u];
+    uint w5 = W_u32[wi + 5u];
+    uint w6 = W_u32[wi + 6u];
+    uint w7 = W_u32[wi + 7u];
+    uint w8 = W_u32[wi + 8u];
+
+    if ((boff & 2u) == 0u) {
+        float d = unpackHalf2x16(w0 & 0xFFFFu).x;
+        float s = 0.0;
+        s += float(bitfieldExtract(int(w0), 16, 8)) * v0.x;
+        s += float(bitfieldExtract(int(w0), 24, 8)) * v0.y;
+        s += float(bitfieldExtract(int(w1),  0, 8)) * v0.z;
+        s += float(bitfieldExtract(int(w1),  8, 8)) * v0.w;
+
+        s += float(bitfieldExtract(int(w1), 16, 8)) * v1.x;
+        s += float(bitfieldExtract(int(w1), 24, 8)) * v1.y;
+        s += float(bitfieldExtract(int(w2),  0, 8)) * v1.z;
+        s += float(bitfieldExtract(int(w2),  8, 8)) * v1.w;
+
+        s += float(bitfieldExtract(int(w2), 16, 8)) * v2.x;
+        s += float(bitfieldExtract(int(w2), 24, 8)) * v2.y;
+        s += float(bitfieldExtract(int(w3),  0, 8)) * v2.z;
+        s += float(bitfieldExtract(int(w3),  8, 8)) * v2.w;
+
+        s += float(bitfieldExtract(int(w3), 16, 8)) * v3.x;
+        s += float(bitfieldExtract(int(w3), 24, 8)) * v3.y;
+        s += float(bitfieldExtract(int(w4),  0, 8)) * v3.z;
+        s += float(bitfieldExtract(int(w4),  8, 8)) * v3.w;
+
+        s += float(bitfieldExtract(int(w4), 16, 8)) * v4.x;
+        s += float(bitfieldExtract(int(w4), 24, 8)) * v4.y;
+        s += float(bitfieldExtract(int(w5),  0, 8)) * v4.z;
+        s += float(bitfieldExtract(int(w5),  8, 8)) * v4.w;
+
+        s += float(bitfieldExtract(int(w5), 16, 8)) * v5.x;
+        s += float(bitfieldExtract(int(w5), 24, 8)) * v5.y;
+        s += float(bitfieldExtract(int(w6),  0, 8)) * v5.z;
+        s += float(bitfieldExtract(int(w6),  8, 8)) * v5.w;
+
+        s += float(bitfieldExtract(int(w6), 16, 8)) * v6.x;
+        s += float(bitfieldExtract(int(w6), 24, 8)) * v6.y;
+        s += float(bitfieldExtract(int(w7),  0, 8)) * v6.z;
+        s += float(bitfieldExtract(int(w7),  8, 8)) * v6.w;
+
+        s += float(bitfieldExtract(int(w7), 16, 8)) * v7.x;
+        s += float(bitfieldExtract(int(w7), 24, 8)) * v7.y;
+        s += float(bitfieldExtract(int(w8),  0, 8)) * v7.z;
+        s += float(bitfieldExtract(int(w8),  8, 8)) * v7.w;
+        return d * s;
+    } else {
+        float d = unpackHalf2x16(w0 >> 16).x;
+        float s = 0.0;
+        s += float(bitfieldExtract(int(w1),  0, 8)) * v0.x;
+        s += float(bitfieldExtract(int(w1),  8, 8)) * v0.y;
+        s += float(bitfieldExtract(int(w1), 16, 8)) * v0.z;
+        s += float(bitfieldExtract(int(w1), 24, 8)) * v0.w;
+
+        s += float(bitfieldExtract(int(w2),  0, 8)) * v1.x;
+        s += float(bitfieldExtract(int(w2),  8, 8)) * v1.y;
+        s += float(bitfieldExtract(int(w2), 16, 8)) * v1.z;
+        s += float(bitfieldExtract(int(w2), 24, 8)) * v1.w;
+
+        s += float(bitfieldExtract(int(w3),  0, 8)) * v2.x;
+        s += float(bitfieldExtract(int(w3),  8, 8)) * v2.y;
+        s += float(bitfieldExtract(int(w3), 16, 8)) * v2.z;
+        s += float(bitfieldExtract(int(w3), 24, 8)) * v2.w;
+
+        s += float(bitfieldExtract(int(w4),  0, 8)) * v3.x;
+        s += float(bitfieldExtract(int(w4),  8, 8)) * v3.y;
+        s += float(bitfieldExtract(int(w4), 16, 8)) * v3.z;
+        s += float(bitfieldExtract(int(w4), 24, 8)) * v3.w;
+
+        s += float(bitfieldExtract(int(w5),  0, 8)) * v4.x;
+        s += float(bitfieldExtract(int(w5),  8, 8)) * v4.y;
+        s += float(bitfieldExtract(int(w5), 16, 8)) * v4.z;
+        s += float(bitfieldExtract(int(w5), 24, 8)) * v4.w;
+
+        s += float(bitfieldExtract(int(w6),  0, 8)) * v5.x;
+        s += float(bitfieldExtract(int(w6),  8, 8)) * v5.y;
+        s += float(bitfieldExtract(int(w6), 16, 8)) * v5.z;
+        s += float(bitfieldExtract(int(w6), 24, 8)) * v5.w;
+
+        s += float(bitfieldExtract(int(w7),  0, 8)) * v6.x;
+        s += float(bitfieldExtract(int(w7),  8, 8)) * v6.y;
+        s += float(bitfieldExtract(int(w7), 16, 8)) * v6.z;
+        s += float(bitfieldExtract(int(w7), 24, 8)) * v6.w;
+
+        s += float(bitfieldExtract(int(w8),  0, 8)) * v7.x;
+        s += float(bitfieldExtract(int(w8),  8, 8)) * v7.y;
+        s += float(bitfieldExtract(int(w8), 16, 8)) * v7.z;
+        s += float(bitfieldExtract(int(w8), 24, 8)) * v7.w;
+        return d * s;
+    }
+}
+
+void main() {
+    uint row0 = gl_WorkGroupID.x * ROWS_PER_WG;
+    uint tid = gl_LocalInvocationID.x;
+    uint nb = pc.cols >> 5;
+    uint row_bytes = nb * 34u;
+
+    float sum0 = 0.0;
+    float sum1 = 0.0;
+    bool has1 = (row0 + 1u) < pc.rows;
+
+    uint base0 = row0 * row_bytes;
+    uint base1 = base0 + row_bytes;
+
+    for (uint b = tid; b < nb; b += 64u) {
+        uint x4b = b << 3;
+        vec4 v0 = x4[x4b + 0u];
+        vec4 v1 = x4[x4b + 1u];
+        vec4 v2 = x4[x4b + 2u];
+        vec4 v3 = x4[x4b + 3u];
+        vec4 v4 = x4[x4b + 4u];
+        vec4 v5 = x4[x4b + 5u];
+        vec4 v6 = x4[x4b + 6u];
+        vec4 v7 = x4[x4b + 7u];
+        uint boff = b * 34u;
+        sum0 += dot_q8_block_cached(base0 + boff, v0, v1, v2, v3, v4, v5, v6, v7);
+        if (has1) sum1 += dot_q8_block_cached(base1 + boff, v0, v1, v2, v3, v4, v5, v6, v7);
+    }
+
+    sum0 = subgroupAdd(sum0);
+    sum1 = subgroupAdd(sum1);
+
+    if (tid == 0u) {
+        uint yo = pc.y_offset + row0;
+        y[yo] = sum0;
+        if (has1) y[yo + 1u] = sum1;
+    }
+}

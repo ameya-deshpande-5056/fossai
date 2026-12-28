@@ -1,0 +1,30 @@
+{
+  "name": "fossai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "fossai — Local-first Linux AI workspace (clean-room 1:1 recreation of Loci v2.3.5)",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "node server/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "preview": "vite preview",
+    "check:parity": "python3 /home/ameya/.gemini/config/skills/replica-diff/parity.py replica/features.csv"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "lucide-react": "^0.475.0",
+    "marked": "^15.0.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

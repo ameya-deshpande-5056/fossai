@@ -1,0 +1,41 @@
+#version 450
+// fossai Vulkan compute shader: F32 matrix-vector multiplication (y = W * x)
+// Dispatch: (rows, 1, 1) with local_size_x = 64
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Weights { float W[]; };
+layout(std430, binding = 1) readonly buffer Input   { float x[]; };
+layout(std430, binding = 2) writeonly buffer Output { float y[]; };
+
+layout(push_constant) uniform PushConstants {
+    uint rows;
+    uint cols;
+} pc;
+
+shared float sdata[64];
+
+void main() {
+    uint row = gl_WorkGroupID.x;
+    uint tid = gl_LocalInvocationID.x;
+    if (row >= pc.rows) return;
+
+    float sum = 0.0;
+    uint base = row * pc.cols;
+    for (uint c = tid; c < pc.cols; c += 64u) {
+        sum += W[base + c] * x[c];
+    }
+    sdata[tid] = sum;
+    barrier();
+
+    for (uint s = 32u; s > 0u; s >>= 1u) {
+        if (tid < s) {
+            sdata[tid] += sdata[tid + s];
+        }
+        barrier();
+    }
+
+    if (tid == 0u) {
+        y[row] = sdata[0];
+    }
+}

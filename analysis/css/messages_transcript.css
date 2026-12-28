@@ -1,0 +1,176 @@
+/* messages: transcript rows and the user message */
+.loci-messages { --loci-messages-gap: var(--loci-size-18); position: relative; display: flex; flex-direction: column; gap: var(--loci-messages-gap); margin: 0; padding: 0; list-style: none; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-messages { --loci-messages-gap: var(--loci-size-22); --loci-user-width: 78%; width: 100%; max-width: 720px; margin-inline: auto; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure__reveal { transition: grid-template-rows 200ms cubic-bezier(.3, 0, .2, 1), opacity 200ms cubic-bezier(.3, 0, .2, 1); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure__reveal[data-expanded=true] { transition-duration: 260ms; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure[data-reduce-motion="true"] > .loci-disclosure__reveal, :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure[data-reduce-motion="true"] > .loci-disclosure__reveal[data-expanded=true] { transition: none; }
+@media (prefers-reduced-motion: reduce) { :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure__reveal, :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages .loci-disclosure__reveal[data-expanded=true] { transition: none; } }
+.loci-message-turn, .loci-message-turn__messages { display: contents; min-width: 0; margin: 0; padding: 0; list-style: none; }
+/* The turn just sent reserves the content band of the transcript: the band between the transcript's top and bottom padding, which .transcript names. Scrolled to its end, the transcript then shows the sent message at the top of the band, and the reply writes beneath it without moving it. A reply that outgrows the band grows the transcript, and the end follows it from there. */
+.loci-message-turn[data-retained-submission="true"] { display: flex; flex-direction: column; min-height: calc(100cqh - var(--loci-transcript-top, 0px) - var(--loci-transcript-bottom, 0px)); }
+.loci-message-turn[data-retained-submission="true"] > .loci-message-turn__messages { display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--loci-messages-gap); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-message-turn + .loci-message-turn[data-retained-submission="true"] { margin-top: var(--loci-size-8); }
+/* The offer is the widest text box a user message can have: the user measure in the user text font, capped by the column share. */
+.loci-messages__width-offer { position: absolute; inset: 0 auto auto 0; width: min(calc(var(--loci-user-width) - 2 * var(--loci-size-16)), var(--loci-user-measure)); font: var(--loci-size-15-5)/normal var(--loci-font); height: 0; padding: 0; margin: 0; border: 0; visibility: hidden; pointer-events: none; list-style: none; }
+.loci-message { display: flex; flex-direction: column; gap: var(--loci-size-10); min-width: 0; max-width: 100%; color: var(--loci-text-primary); font-family: var(--loci-font); }
+.loci-message--user { align-self: flex-end; max-width: var(--loci-user-width); }
+.loci-message--assistant { align-self: stretch; }
+.loci-message--user .loci-message__body { position: relative; padding: var(--loci-size-12) var(--loci-size-16); border-radius: var(--loci-size-18); background: var(--loci-user-bubble); color: var(--loci-user-bubble-ink); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-message--user .loci-message__body { width: auto; padding: var(--loci-size-10) var(--loci-size-16); }
+.loci-message__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; font: var(--loci-size-15-5)/normal var(--loci-font); line-height: var(--loci-assistant-line-height); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-message--user .loci-message__text { line-height: 1.5; }
+/* A user line holds about 72 characters before it wraps; the bubble's max-width still caps it in a narrow column, and a short message stays as wide as its text. */
+.loci-message--user .loci-message__text { max-width: var(--loci-user-measure); }
+.loci-message__text + .loci-message__text { margin-top: var(--loci-size-10); }
+/* A message that invoked a skill folds the skill's text below what was typed. */
+.loci-message__skill { margin-top: var(--loci-size-8); }
+.loci-message__skill-name { cursor: default; font: var(--loci-weight-semibold) var(--loci-size-12)/normal var(--loci-font); opacity: .8; }
+.loci-message__skill-body { margin-top: var(--loci-size-6); opacity: .85; }
+.loci-message__status, .loci-message__error { margin: 0 var(--loci-size-3); font-size: var(--loci-size-12); line-height: normal; }
+.loci-message__status { color: var(--loci-text-tertiary); }
+.loci-message--user .loci-message__status, .loci-message--user .loci-message__error { text-align: right; }
+.loci-messages--compact .loci-message--user { max-width: var(--loci-user-width); }
+.loci-messages__turn-end { min-width: 0; margin: 0; padding: 0; list-style: none; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-messages__turn-end[data-note="true"] { margin-top: auto; }
+.loci-subagent-row .loci-message__status { display: flex; align-items: center; gap: var(--loci-size-4); }
+.loci-subagent__icon { flex: none; }
+.loci-message[data-queued="true"] .loci-message__body { opacity: .6; }
+.loci-message[data-waiting="true"] .loci-message__status { display: flex; align-items: center; justify-content: flex-end; gap: var(--loci-size-4); color: var(--loci-text-secondary); }
+.loci-message__status-symbol { --loci-symbol-width: var(--loci-size-12); --loci-symbol-height: var(--loci-size-12); flex: none; }
+.loci-message__waiting { display: flex; align-items: center; justify-content: flex-end; gap: var(--loci-size-4); min-width: 0; }
+.loci-message__waiting .loci-message__cancel.loci-button { --loci-button-fill: transparent; --loci-button-stroke: transparent; flex: none; min-height: var(--loci-size-20); height: auto; padding: var(--loci-size-2) var(--loci-size-6); border-radius: var(--loci-size-6); color: var(--loci-text-secondary); font: var(--loci-weight-medium) var(--loci-size-12)/1.25 var(--loci-font); }
+
+/* The first sign of an answer waits a beat, so a reply that starts at once never flashes it. */
+.loci-message--preparing { animation: loci-preparation-arrive 220ms var(--loci-ease) 120ms backwards; }
+@keyframes loci-preparation-arrive { from { opacity: 0; transform: translateY(var(--loci-size-6)); } }
+/* What a finished reply adds below it arrives softly in the turn just sent. */
+.loci-message-turn[data-retained-submission="true"] :is(.loci-message-sources, [id^="search-suggestion-"]) { animation: loci-turn-detail-arrive 260ms cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes loci-turn-detail-arrive { from { opacity: 0; transform: translateY(calc(-1 * var(--loci-size-4))); } }
+
+/* messages: the tool record, preparation and the reasoning glyph */
+.loci-tool-activity { --loci-tool-ink: var(--loci-text-primary); --loci-tool-secondary: var(--loci-text-secondary); --loci-tool-tertiary: var(--loci-text-tertiary); --loci-tool-accent: var(--loci-text-primary); --loci-tool-teal: var(--loci-text-primary); --loci-tool-pale: var(--loci-text-primary); --loci-tool-card: var(--loci-bg-card); --loci-tool-count: var(--loci-count-surface); color: var(--loci-tool-ink); min-width: 0; font-family: var(--loci-font); }
+.loci-tool-awaiting { display: flex; align-items: center; gap: var(--loci-size-8); margin: 0; padding: var(--loci-size-4) 0; color: var(--loci-tool-secondary); font-size: var(--loci-size-11); line-height: normal; }
+.loci-tool-awaiting > span { min-width: 0; overflow-wrap: anywhere; }
+.loci-tool-awaiting > .loci-tool-target { color: var(--loci-tool-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.loci-tool-awaiting > .loci-web-spinner { flex: none; width: var(--loci-size-12); height: var(--loci-size-12); box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--loci-text-primary) 12%, transparent); border-top-color: var(--loci-text-primary); border-radius: 50%; animation: loci-web-spin .8s linear infinite; }
+.loci-tool-awaiting > .loci-web-elapsed, .loci-tool-awaiting > .loci-button > .loci-web-elapsed { flex: none; color: var(--loci-tool-tertiary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@keyframes loci-web-spin { to { transform: rotate(360deg); } }
+.loci-writing-call { min-width: 0; }
+.loci-writing-call__tail { box-sizing: border-box; margin: var(--loci-size-4) 0 0; padding: var(--loci-size-8) var(--loci-size-10); border-radius: var(--loci-size-10); box-shadow: inset 0 0 0 1px var(--loci-separator); color: var(--loci-text-tertiary); font: var(--loci-size-12)/1.5 var(--loci-font-mono); }
+.loci-writing-call__scroll { display: flex; flex-direction: column-reverse; max-height: calc(var(--loci-size-18) * 8); overflow: auto; overscroll-behavior: contain; }
+.loci-writing-call__scroll > pre { flex: none; margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.loci-writing-call__line { display: block; min-height: var(--loci-size-18); }
+@media (prefers-reduced-motion: reduce) { .loci-tool-awaiting > .loci-web-spinner { animation: none; } }
+.loci-tool-awaiting[data-reduce-motion="true"] > .loci-web-spinner, [data-reduce-motion="true"] .loci-tool-awaiting > .loci-web-spinner { animation: none; }
+.loci-tool-done { flex: none; color: var(--loci-text-primary); animation: loci-tool-done-arrive 240ms cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes loci-tool-done-arrive { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .loci-tool-done { animation: none; } }
+[data-reduce-motion="true"] .loci-tool-done { animation: none; }
+.loci-tool-state, .loci-tool-failure { margin: 0; color: var(--loci-tool-secondary); font-size: var(--loci-size-11); line-height: normal; }
+.loci-tool-failure p { margin: 0; }
+.loci-tool-failure + .loci-tool-disclosure { margin-top: var(--loci-size-6); }
+.loci-tool-disclosure .loci-disclosure__toggle { color: var(--loci-tool-secondary); }
+.loci-tool-book { width: var(--loci-size-10); height: var(--loci-size-10); }
+.loci-tool-count { padding: var(--loci-size-1) var(--loci-size-5); border-radius: var(--loci-radius-capsule); background: var(--loci-tool-count); font-size: var(--loci-size-10); font-weight: var(--loci-weight-bold); font-variant-numeric: tabular-nums; }
+.loci-tool-details { display: flex; flex-direction: column; gap: var(--loci-size-6); margin-top: var(--loci-size-8); padding: var(--loci-size-8) var(--loci-size-12); border-radius: var(--loci-size-12); background: var(--loci-tool-card); overflow: hidden; }
+.loci-tool-details[hidden], .loci-message[hidden] { display: none; }
+[data-platform="macos"] .loci-tool-disclosure .loci-disclosure__toggle { line-height: var(--loci-sources-caption-line-height); }
+.loci-tool-external { width: var(--loci-size-10); height: var(--loci-size-10); flex: 0 0 var(--loci-size-10); color: var(--loci-tool-tertiary); }
+.loci-tool-disclosure .loci-disclosure__toggle:focus-visible, .loci-tool-text:focus-visible { outline: var(--loci-size-2) solid var(--loci-tool-accent); outline-offset: var(--loci-size-3); border-radius: var(--loci-size-3); }
+.loci-tool-exact { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.loci-tool-text { margin: 0; max-height: var(--loci-size-340); overflow: auto; color: var(--loci-tool-secondary); font: var(--loci-size-11)/normal var(--loci-font); }
+.loci-tool-terminal { color: var(--loci-tool-ink); font-family: var(--loci-font-mono); }
+.loci-tool-terminal__prompt { color: var(--loci-tool-tertiary); user-select: none; -webkit-user-select: none; }
+.loci-tool-terminal__errors { color: var(--loci-tool-secondary); }
+.loci-tool-exchange { display: flex; flex-direction: column; gap: var(--loci-size-8); min-width: 0; }
+.loci-tool-part { display: flex; flex-direction: column; gap: var(--loci-size-3); min-width: 0; }
+.loci-tool-label { margin: 0; color: var(--loci-tool-tertiary); font-size: var(--loci-size-10); font-weight: var(--loci-weight-medium); line-height: normal; }
+.loci-tool-args { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--loci-size-2) var(--loci-size-12); margin: 0; font-size: var(--loci-size-11); line-height: normal; }
+.loci-tool-args dt { margin: 0; color: var(--loci-tool-tertiary); }
+.loci-tool-args dd { margin: 0; min-width: 0; color: var(--loci-tool-secondary); }
+.loci-tool-args .loci-tool-args { padding-left: var(--loci-size-8); border-left: var(--loci-size-1) solid var(--loci-separator); }
+.loci-tool-item + .loci-tool-item { margin-top: var(--loci-size-6); }
+.loci-tool-absent { color: var(--loci-tool-tertiary); }
+.loci-sort-strip { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: var(--loci-size-6); margin-top: var(--loci-size-6); min-width: 0; }
+.loci-sort-stage, .loci-sort-current, .loci-sort-undo { margin: 0; color: var(--loci-tool-secondary); font-size: var(--loci-size-11); line-height: normal; overflow-wrap: anywhere; }
+.loci-sort-bar { width: 100%; max-width: var(--loci-size-340); height: var(--loci-size-4); border-radius: var(--loci-radius-capsule); background: var(--loci-tool-count); overflow: hidden; }
+.loci-sort-bar__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--loci-tool-accent); transform: translateX(calc(var(--fill, 0%) - 100%)); transition: transform 160ms var(--loci-ease); }
+.loci-sort-current { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loci-mail-progress { align-self: stretch; margin-top: var(--loci-size-4); padding-inline-start: var(--loci-size-36); }
+.loci-mail-progress .loci-sort-bar { height: var(--loci-size-2); }
+.mail-request-line { display: flex; gap: var(--loci-size-8); margin: 0; color: var(--loci-tool-secondary); font-size: var(--loci-size-12); }
+.mail-request-label { flex: none; }
+.mail-request-value { min-width: 0; color: var(--loci-text-primary); overflow-wrap: anywhere; }
+.loci-email-by-hand { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
+.loci-sort-chips { display: flex; flex-wrap: wrap; gap: var(--loci-size-6); }
+.loci-sort-chip { display: inline-flex; align-items: center; gap: var(--loci-size-4); padding: var(--loci-size-2) var(--loci-size-8); border-radius: var(--loci-radius-capsule); background: var(--loci-tool-count); font-size: var(--loci-size-11); line-height: normal; white-space: nowrap; }
+.loci-sort-chip__count { font-weight: var(--loci-weight-bold); font-variant-numeric: tabular-nums; }
+.loci-tool-activity[data-input-mode=touch] .loci-tool-disclosure .loci-disclosure__toggle { min-height: var(--loci-size-44); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-message[data-tool-step="true"]:is(.loci-message[data-tool-step="true"] + *, .loci-message[data-tool-step="true"] + .loci-message[hidden] + *) { margin-top: calc(var(--loci-size-4) - var(--loci-messages-gap)); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-message--assistant:not([data-tool-step="true"]):is(.loci-message[data-tool-step="true"] + *, .loci-message[data-tool-step="true"] + .loci-message[hidden] + *) { margin-top: calc(var(--loci-size-16) - var(--loci-messages-gap)); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-context-line { gap: var(--loci-size-6); min-height: var(--loci-size-24); padding: 0; font-size: var(--loci-size-13); line-height: 1.4; }
+.loci-context-line > .loci-symbol:first-child, .loci-context-line > .loci-button > .loci-symbol:first-child { --loci-symbol-width: var(--loci-size-14); --loci-symbol-height: var(--loci-size-14); flex: none; }
+:is(.loci-context-line, .loci-context-line > .loci-button) > .loci-symbol:first-child > svg.loci-symbol-fallback { display: block; width: var(--loci-size-14); height: var(--loci-size-14); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-context-line > .loci-tool-done { color: var(--loci-text-secondary); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) :is(.loci-context-line > .loci-web-elapsed, .loci-context-line > .loci-button > .loci-web-elapsed) { padding-left: var(--loci-size-8); border-left: var(--loci-size-1) solid var(--loci-separator); color: var(--loci-text-secondary); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-activity:has(> .loci-context-line + .loci-tool-disclosure[data-style=inline]) { flex-flow: row wrap; align-items: center; column-gap: var(--loci-size-8); row-gap: 0; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-activity:has(> .loci-context-line + .loci-tool-disclosure[data-style=inline]) > :not(.loci-context-line, .loci-tool-disclosure) { flex: 1 0 100%; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-context-line + .loci-tool-disclosure[data-style=inline] { display: contents; }
+[data-phone="true"] .loci-context-line + .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle { padding-left: var(--loci-size-8); border-left: var(--loci-size-1) solid var(--loci-separator); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-context-line + .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle { padding-right: var(--loci-size-6); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-context-line + .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle::before { content: ""; flex: none; width: var(--loci-size-1); height: var(--loci-size-18); margin-right: var(--loci-size-2); background: var(--loci-separator); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-context-line + .loci-tool-disclosure[data-style=inline] > .loci-disclosure__reveal { flex: 1 0 100%; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle { align-self: flex-start; gap: var(--loci-size-6); min-height: var(--loci-size-24); max-width: 100%; color: var(--loci-text-secondary); font: var(--loci-weight-regular) var(--loci-size-13)/1.4 var(--loci-font); white-space: normal; text-align: start; }
+@media (hover: hover) and (pointer: fine) { :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle:hover { color: var(--loci-text-primary); } }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle > .loci-disclosure__chevron { order: 1; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle :is(.loci-tool-book, .loci-symbol--source-book) { --loci-symbol-width: var(--loci-size-14); --loci-symbol-height: var(--loci-size-14); width: var(--loci-size-14); height: var(--loci-size-14); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=inline] > .loci-disclosure__toggle .loci-symbol--source-book > svg.loci-symbol-fallback { display: block; width: var(--loci-size-14); height: var(--loci-size-14); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-count { padding: 0; background: none; font-size: inherit; font-weight: inherit; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=tool] > .loci-context-line > .loci-button { gap: var(--loci-size-6); min-width: 0; max-width: 100%; min-height: var(--loci-size-24); margin-inline: calc(-1 * var(--loci-size-6)); padding: var(--loci-size-3) var(--loci-size-6); border-radius: var(--loci-size-8); color: var(--loci-text-secondary); font: var(--loci-weight-regular) var(--loci-size-13)/1.4 var(--loci-font); white-space: normal; text-align: start; overflow-wrap: anywhere; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=tool] > .loci-context-line > .loci-button > span { min-width: 0; overflow-wrap: anywhere; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-disclosure[data-style=tool] > .loci-context-line > .loci-button { --loci-button-hover: transparent; --loci-button-press: transparent; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-activity[data-input-mode=touch] :is(.loci-tool-disclosure > .loci-disclosure__toggle, .loci-tool-disclosure[data-style=tool] > .loci-context-line > .loci-button) { min-height: var(--loci-size-44); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-details { gap: var(--loci-size-8); padding: var(--loci-size-10) var(--loci-size-14); border-radius: var(--loci-size-14); box-shadow: inset 0 0 0 var(--loci-size-1) var(--loci-separator); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) :is(.loci-tool-state, .loci-tool-failure) { font-size: var(--loci-size-13); line-height: 1.4; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-tool-text { font-size: var(--loci-size-12-5); line-height: 1.5; }
+.loci-message__foot { display: flex; align-items: center; gap: var(--loci-size-9); min-height: var(--loci-size-32); margin: 0; }
+.loci-message--user .loci-message__foot { justify-content: flex-end; }
+.loci-preparation { color: var(--loci-text-secondary); }
+.loci-preparation__retry { align-self: flex-start; margin-top: var(--loci-size-8); padding: var(--loci-size-8) var(--loci-size-14); touch-action: pan-x pan-y; }
+.loci-message__verb { position: relative; display: inline-block; min-width: 0; overflow: hidden; color: var(--loci-text-secondary); font: var(--loci-weight-regular) 13.5px/1.35 var(--loci-font); overflow-wrap: anywhere; animation: loci-verb-in 300ms var(--loci-ease) both; }
+.loci-message__sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, black 42%, black 58%, transparent); mask-image: linear-gradient(90deg, transparent, black 42%, black 58%, transparent); animation: loci-verb-sheen 2.2s linear infinite; }
+.loci-message__sheen > span { display: block; color: var(--loci-text-primary); animation: loci-verb-sheen-text 2.2s linear infinite; }
+@keyframes loci-verb-in { from { opacity: 0; transform: translateY(var(--loci-size-5)); } }
+@keyframes loci-verb-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes loci-verb-sheen-text { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.loci-thinking-glyph { position: relative; display: inline-block; flex: 0 0 1em; width: 1em; height: 1em; margin: 0 var(--loci-size-2) 0 calc(-1 * var(--loci-size-3)); font-size: var(--loci-size-24); perspective: 1.65em; transform-style: preserve-3d; }
+.loci-thinking-dot, .loci-thinking-dot::after { position: absolute; border-radius: 50%; background: var(--loci-thinking-ink); animation: 20s linear infinite both; animation-delay: var(--loci-thinking-delay, 0s); }
+.loci-thinking-dot { --loci-thinking-ink: color-mix(in oklab, var(--loci-accent), var(--loci-highlight) 40%); left: 50%; top: 50%; width: .312em; height: .312em; margin: -.156em; }
+.loci-thinking-dot::after { --loci-thinking-ink: var(--loci-accent); content: ""; inset: 0; }
+.loci-preparation-frames { display: contents; }
+.loci-preparation-frames .loci-message__verb { animation-duration: 0s; }
+.loci-preparation-frames :is(.loci-thinking-dot, .loci-message__sheen, .loci-message__sheen > span),
+.loci-preparation-frames .loci-thinking-dot::after { animation-play-state: paused; animation-delay: calc(var(--loci-thinking-delay, 0s) + var(--loci-frame-delay)); }
+
+/* ImageAttachment */
+.loci-image-attachment { position: relative; display: block; flex: 0 0 auto; width: var(--loci-image-thumbnail-size); height: var(--loci-image-thumbnail-size); min-width: 0; max-width: 100%; margin: 0; padding: 0; border-radius: var(--loci-size-10); }
+.loci-image-attachment__preview { width: 100%; height: 100%; }
+.loci-image-attachment__preview[aria-disabled="true"] { filter: grayscale(1); opacity: .45; }
+.loci-image-attachment__thumbnail { display: block; width: 100%; height: 100%; flex-shrink: 0; object-fit: cover; border-radius: var(--loci-size-10); outline: var(--loci-size-0-5) solid var(--loci-separator); outline-offset: calc(-1 * var(--loci-size-0-5) / 2); box-shadow: 0 var(--loci-size-4) var(--loci-size-8) color-mix(in srgb, var(--loci-shadow-ink) var(--loci-opacity-image-thumbnail-shadow), transparent); }
+.loci-image-attachment__details { display: flex; flex-direction: column; gap: var(--loci-size-3); min-width: 0; }
+.loci-image-attachment__details strong { font: var(--loci-weight-semibold) var(--loci-type-caption-size)/normal var(--loci-font); color: var(--loci-text-primary); }
+.loci-image-attachment__details span { font: var(--loci-type-caption2-weight) var(--loci-type-caption2-size)/normal var(--loci-font); color: var(--loci-text-tertiary); }
+[data-platform="macos"] .loci-image-attachment__details > :is(strong, span) { line-height: var(--loci-sources-caption-line-height); }
+.loci-image-attachment .loci-image-attachment__remove { position: absolute; top: calc(-1 * var(--loci-size-4)); right: calc(-1 * var(--loci-size-4)); }
+.loci-image-attachment__remove-circle { display: grid; place-items: center; width: var(--loci-size-20); height: var(--loci-size-20); border-radius: 50%; background: var(--loci-bg-card); box-shadow: 0 0 var(--loci-size-2) var(--loci-separator); }
+.loci-image-attachment__remove-circle > .loci-symbol { width: var(--loci-size-20); height: var(--loci-size-20); }
+.loci-symbol--image-remove:empty::before { content: "×"; }
+.loci-message__images { display: flex; flex-direction: column; align-items: flex-end; gap: var(--loci-size-8); width: var(--loci-image-card-width); max-width: 100%; margin-left: auto; }
+.loci-message__images:not(:empty) + .loci-message__body { margin-left: auto; }
+[data-platform="macos"] .loci-message__images { gap: var(--loci-size-10); }
+.loci-message__images:empty { display: none; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-message--user:has(> .loci-mpics) { gap: var(--loci-size-6); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-mpics { display: grid; gap: var(--loci-size-4); width: auto; max-width: 100%; overflow: hidden; border-radius: var(--loci-size-16); box-shadow: 0 0 0 var(--loci-size-1) var(--loci-separator); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-mpics[data-count="1"] { grid-template-columns: minmax(0, 220px); grid-auto-rows: min(220px, 60vw); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-mpics[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 140px)); grid-auto-rows: min(140px, 34vw); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="tru

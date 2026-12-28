@@ -1,0 +1,149 @@
+/* fossai design tokens — 1:1 faithful to Loci v2.3.5 extracted theme system */
+:root {
+  color-scheme: light;
+  --loci-page: #DCDBD5;
+  --loci-bg-primary: #ECEBE7;
+  --loci-bg-secondary: #E3E2DD;
+  --loci-bg-card: #F5F4F1;
+  --loci-bg-input: #DBDAD4;
+  --loci-text-primary: #252935;
+  --loci-text-secondary: #58575C;
+  --loci-text-tertiary: #75736E;
+  --loci-separator: rgb(37 41 53 / 0.14);
+  --loci-separator-strong: rgb(37 41 53 / 0.22);
+  --loci-chip-fill: #DBDAD4;
+  --loci-sidebar-selected: #DBDAD4;
+  --loci-user-bubble: #DBDAD4;
+  --loci-user-bubble-ink: #252935;
+  --loci-inverse-bg: #252935;
+  --loci-inverse-pressed: #3A3E4C;
+  --loci-inverse-text: #ECEBE7;
+  --loci-inverse-text-secondary: rgb(236 235 231 / 0.72);
+  --loci-accent: #7F75AE;
+  --loci-accent-hover: #6D629F;
+  --loci-accent-ink: #FFFFFF;
+  --loci-highlight: #DCD6E8;
+  --loci-send: #7268AA;
+  --loci-send-ink: #FFFFFF;
+  --loci-lift: rgb(25 21 18 / 0.16);
+  --loci-knob: #FFFFFF;
+  --loci-knob-on: #FFFFFF;
+  --loci-code-background: rgb(37 41 53 / 0.055);
+  --loci-table-header: rgb(37 41 53 / 0.06);
+  --loci-table-stripe: rgb(37 41 53 / 0.03);
+  --loci-status-green: #3FA36B;
+  --loci-status-amber: #C9822B;
+  --loci-danger: #B4432F;
+  --loci-danger-strong: #9E3422;
+  --loci-scrim-dialog: rgb(20 18 16 / 0.34);
+  --loci-scrim-strong: rgb(18 16 14 / 0.52);
+  --loci-glass-material: rgb(245 244 241 / 0.78);
+  --loci-glass-blur: blur(18px) saturate(1.4);
+
+  /* Chess board palette */
+  --loci-chess-light: #F0D9B5;
+  --loci-chess-dark: #B58863;
+  --loci-chess-frame: #6E4328;
+  --loci-chess-piece-white: #FFF8EE;
+  --loci-chess-piece-black: #2C2118;
+  --loci-chess-piece-edge: #5C3A28;
+  --loci-chess-mark: rgb(62 36 18 / 0.45);
+  --loci-chess-last: rgb(255 206 70 / 0.62);
+  --loci-chess-select: rgb(255 186 40 / 0.72);
+  --loci-chess-check: #D84532;
+  --loci-chess-win: #248A50;
+
+  /* File type badge palette */
+  --loci-file-pdf: #C8655A;
+  --loci-file-doc: #4F74C8;
+  --loci-file-sheet: #3F9A63;
+  --loci-file-slides: #D98A3D;
+  --loci-file-text: #6C6A66;
+  --loci-file-other: #7F75AE;
+
+  /* Voice / Dictation orb palette */
+  --loci-voice-pill: #14121F;
+  --loci-voice-spot-1: #4A2FB0;
+  --loci-voice-spot-2: #7B4FE0;
+  --loci-voice-spot-3: #3E63E0;
+  --loci-voice-spot-4: #D27BD6;
+  --loci-blob-core: #DCD3F7;
+  --loci-blob-inner: #D3C8F5;
+  --loci-blob-mid: #C0AFF2;
+  --loci-blob-outer: #A891EE;
+  --loci-blob-rim: #9478EA;
+
+  /* Typography */
+  --loci-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --loci-font-serif: "Young Serif", "Literata", Georgia, serif;
+  --loci-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --loci-weight-light: 300;
+  --loci-weight-regular: 400;
+  --loci-weight-medium: 500;
+  --loci-weight-semibold: 600;
+  --loci-weight-bold: 700;
+
+  /* Sizing, Radii & Layout */
+  --loci-ease: cubic-bezier(.23, 1, .32, 1);
+  --loci-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --loci-sidebar-width: 296px;
+  --loci-sidebar-rail-width: 60px;
+  --loci-radius-sm: 8px;
+  --loci-radius-md: 12px;
+  --loci-radius-lg: 16px;
+  --loci-radius-xl: 22px;
+  --loci-radius-capsule: 999px;
+  --loci-z-raised: 5;
+  --loci-z-popover: 100;
+  --loci-z-panel: 200;
+  --loci-z-modal: 1000;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --loci-page: #0D0E11;
+  --loci-bg-primary: #17181D;
+  --loci-bg-secondary: #1F2027;
+  --loci-bg-card: #212329;
+  --loci-bg-input: #2C2E36;
+  --loci-text-primary: #F1ECE1;
+  --loci-text-secondary: #A6A094;
+  --loci-text-tertiary: #847F76;
+  --loci-separator: rgb(241 236 225 / 0.12);
+  --loci-separator-strong: rgb(241 236 225 / 0.2);
+  --loci-chip-fill: #2C2E36;
+  --loci-sidebar-selected: #2C2E36;
+  --loci-user-bubble: #2C2E36;
+  --loci-user-bubble-ink: #F1ECE1;
+  --loci-inverse-bg: #F1ECE1;
+  --loci-inverse-pressed: #D8D3C8;
+  --loci-inverse-text: #17181D;
+  --loci-inverse-text-secondary: rgb(23 24 29 / 0.72);
+  --loci-accent: #A79FD0;
+  --loci-accent-hover: #BCB5DE;
+  --loci-accent-ink: #17181D;
+  --loci-highlight: #4A4468;
+  --loci-send: #6E62B8;
+  --loci-send-ink: #FFFFFF;
+  --loci-lift: rgb(0 0 0 / 0.56);
+  --loci-knob: #F4F1EA;
+  --loci-knob-on: #17181D;
+  --loci-code-background: rgb(241 236 225 / 0.07);
+  --loci-table-header: rgb(241 236 225 / 0.07);
+  --loci-table-stripe: rgb(241 236 225 / 0.03);
+  --loci-status-green: #4CC37A;
+  --loci-status-amber: #E5A94C;
+  --loci-danger: #E58C78;
+  --loci-danger-strong: #C04A33;
+  --loci-scrim-dialog: rgb(0 0 0 / 0.52);
+  --loci-scrim-strong: rgb(0 0 0 / 0.72);
+  --loci-glass-material: rgb(33 35 41 / 0.78);
+  --loci-chess-win: #4CC37A;
+}
+
+/* User font choices matching Loci */
+[data-font="inter"] { --loci-font: "Inter", system-ui, -apple-system, sans-serif; }
+[data-font="figtree"] { --loci-font: "Figtree", "Inter", system-ui, sans-serif; }
+[data-font="literata"] { --loci-font: "Literata", Georgia, ui-serif, serif; }
+[data-font="young-serif"] { --loci-font: "Young Serif", "Literata", Georgia, serif; }
+[data-font="opendyslexic"] { --loci-font: "OpenDyslexic", "Inter", system-ui, sans-serif; }

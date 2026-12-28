@@ -1,0 +1,252 @@
+/* sidebar: search, conversations, footer and status */
+.history { position: relative; width: var(--loci-sidebar-observed-width); min-width: var(--loci-size-300); max-width: var(--loci-size-460); flex-shrink: 0; display: flex; flex-direction: column; color: var(--loci-text-primary); background: var(--loci-bg-primary); border: 0; font-family: var(--loci-font); }
+.history-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--loci-size-7); min-width: var(--loci-size-36); height: var(--loci-size-36); padding: 0 var(--loci-size-8); border: 0; border-radius: var(--loci-size-8); background: transparent; color: var(--loci-text-secondary); font: var(--loci-weight-semibold) var(--loci-size-13) var(--loci-font); cursor: default; transition: background-color 120ms ease, color 120ms ease; }
+/* Below the search field the new action is a flat row with the edges of the conversation rows under it: their fill reaches 9px past the 10px padding of the list, to 1px from each sidebar edge, with square corners. The padding keeps the symbol and the label 30px from the sidebar edge. */
+.history:not([data-layout="rail"]) .history-actions > .history-action { display: flex; justify-content: flex-start; margin: 0 calc(var(--loci-size-1) - var(--loci-size-10)) var(--loci-size-8); padding: 0 calc(var(--loci-size-14) + var(--loci-size-18) - var(--loci-size-1)) 0 calc(var(--loci-size-12) + var(--loci-size-18) - var(--loci-size-1)); border-radius: 0; }
+.history-new:enabled { color: var(--loci-text-primary); }
+.history-action .loci-symbol { font-size: var(--loci-size-15-5); }
+.history-action .loci-symbol-pen { transition: transform 280ms cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .history:not([data-reduce-motion="true"]) .history-action:hover:enabled:not([data-input-mode="touch"], [data-input-mode="touch"] *) .loci-symbol-pen { transform: translate(1px, -1px); } }
+/* The search reveal and the new action take a fill under the pointer. The footer's gear, mic and ant answer it with their own motion and a lift to primary text, so they take none. */
+@media (hover: hover) and (pointer: fine) { .history-action:not(.history-footer > *, .loci-side-foot > *):hover:enabled:not([data-input-mode="touch"], [data-input-mode="touch"] *) { background: var(--loci-chip-fill); } }
+.history-action:active:enabled { background: color-mix(in srgb, var(--loci-text-primary) 9%, transparent); }
+.history[data-reduce-motion="true"] .history-action { transition: none; }
+@media (prefers-reduced-motion: reduce) { .history-action { transition: none; } }
+.history nav { overflow: auto; overscroll-behavior: contain; flex: 1; min-height: 0; padding-block: 0 var(--loci-size-16); }
+.history-actions { flex-shrink: 0; }
+.history :is(nav, .history-actions), .history-footer { padding-inline: var(--loci-size-10); }
+/* One line: the community links, the gear and the mic lead it, and feedback holds the far edge. */
+.history-footer { display: flex; align-items: center; gap: var(--loci-size-4); flex-shrink: 0; min-width: 0; padding-block: var(--loci-size-8) var(--loci-sidebar-feedback-bottom); }
+.history:not([data-layout="rail"]) .history-footer > #sidebar-feedback { margin-left: auto; }
+.history-footer .history-action { width: var(--loci-size-36); padding: 0; }
+/* Selection bar: it sits above the footer, and takes the footer's place on compact. A row that cannot be marked keeps the mark's space. */
+.history-selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--loci-size-8); flex-shrink: 0; min-width: 0; padding: var(--loci-size-8) var(--loci-size-10); border-top: var(--loci-size-1) solid var(--loci-separator); }
+.history-selection p { flex: 1; margin: 0; color: var(--loci-text-secondary); font: var(--loci-weight-semibold) var(--loci-size-13) var(--loci-font); }
+.history-selection p[role=alert] { flex-basis: 100%; color: var(--loci-text-primary); }
+.history[data-layout="compact"] .history-selection { padding-bottom: var(--loci-sidebar-feedback-bottom); }
+.history[data-layout="compact"] .history-selection + .history-footer { display: none; }
+.history-mark { flex: none; color: var(--loci-text-tertiary); }
+.loci-row:not([aria-pressed]) .history-mark { visibility: hidden; }
+.loci-row[aria-pressed="true"] .history-mark { color: var(--loci-text-primary); }
+/* Footer symbols share the gear's 18px; a hover lifts the whole footer to primary text, the way the gear's plain button does. */
+.history-footer .history-action .loci-symbol { font-size: var(--loci-size-18); }
+@media (hover: hover) and (pointer: fine) { .history-footer .history-action:hover:enabled:not([data-input-mode="touch"], [data-input-mode="touch"] *) { color: var(--loci-text-primary); } }
+/* The Transcribe mic leans on its stand under the pointer, as the gear turns and the ant waves. Touch and reduced motion keep it still. */
+.history-footer .loci-symbol--transcribe { transform-origin: 50% 100%; transition: transform 280ms cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .history:not([data-reduce-motion="true"]) .history-footer .history-action:hover:enabled:not([data-input-mode="touch"], [data-input-mode="touch"] *) .loci-symbol--transcribe { transform: rotate(-14deg); } }
+/* The gear is a plain button, so it takes the history actions' indicator: the same corners and pressed fill as its neighbours instead of the button's capsule, and like them no fill under the pointer. */
+.history-footer .history-settings { position: relative; inset: auto; flex-shrink: 0; margin: 0; border-radius: var(--loci-size-8); }
+@media (hover: hover) and (pointer: fine) { .history-footer .history-settings:enabled:hover:not([data-input-mode="touch"], [data-input-mode="touch"] *)::before { background-color: transparent; } }
+.history-footer .history-settings:enabled:active:not([aria-disabled="true"])::before { background-color: color-mix(in srgb, var(--loci-text-primary) 9%, transparent); }
+/* Community links open the footer's line in one small pill that takes the search field's fill and hairline, so they read as a thing apart from the actions beside them. The pill starts on the edge the search field and the row highlights share. The marks are smaller than the actions, carry two thirds of their ink and never move, so the gear, the mic and the ant keep the eye. The ink is a share of the actions' because the tertiary text ink is nearly as dark as theirs on light. */
+.history-links { display: flex; padding-left: var(--loci-size-2); }
+.history-pill { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--loci-size-4); min-height: var(--loci-size-28); padding-inline: var(--loci-size-4); }
+/* The pill is painted behind its links at one height, so it stays small where touch makes the targets taller than it. */
+.history-pill::before { content: ""; position: absolute; z-index: -1; inset: calc((100% - var(--loci-size-28)) / 2) 0; border-radius: var(--loci-radius-capsule); background: var(--loci-bg-input); box-shadow: inset 0 0 0 var(--loci-size-0-5) var(--loci-separator); pointer-events: none; }
+.history-footer .history-link { width: var(--loci-size-24); min-width: var(--loci-size-24); height: var(--loci-size-24); border-radius: 50%; color: color-mix(in srgb, var(--loci-text-secondary) 67%, transparent); }
+.history-link svg { width: var(--loci-size-12); height: var(--loci-size-12); }
+.history[data-input-mode="touch"] .history-links { padding-left: 0; }
+.history[data-input-mode="touch"] .history-pill { gap: 0; padding-inline: 0; }
+/* Shared conversation rows retain the same appearance in the sidebar and list fixtures. */
+.loci-source-list .loci-row[data-style="sidebar"] { padding-left: var(--loci-size-18); border-radius: 0; content-visibility: auto; contain-intrinsic-size: auto var(--loci-size-44); }
+.loci-source-list .loci-row[data-style="sidebar"]::before { inset: 0 calc(var(--loci-size-1) - var(--loci-size-10)); }
+.history:focus-visible { outline: var(--loci-size-2) solid var(--loci-text-primary); outline-offset: calc(-1 * var(--loci-size-3)); }
+.history-status, .history-error { padding: 0 var(--loci-size-12); font-size: var(--loci-size-12); line-height: normal; }
+.history-status { color: var(--loci-text-secondary); }
+.history-error { color: var(--loci-text-primary); }
+.history-error p { margin: 0 0 var(--loci-size-8); }
+.history-error-detail { white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-action:disabled { cursor: default; color: var(--loci-text-tertiary); }
+.history-action:disabled .feedback-ant { color: inherit; }
+.history-action[data-attention="true"]:enabled { color: var(--loci-text-primary); }
+/* Activity dot: a chat that is still answering off the page pulses amber, and one whose reply arrived while another chat was open holds green or red until it is opened. The chat on the page shows none. */
+.history-activity { flex: none; width: var(--loci-size-6-5); height: var(--loci-size-6-5); border-radius: 50%; background: currentColor; box-shadow: 0 0 var(--loci-size-4) color-mix(in srgb, currentColor var(--loci-opacity-dot-shadow), transparent); }
+.history-activity[data-state="generating"] { color: var(--loci-text-primary); animation: loci-history-activity-pulse 1.4s ease-in-out infinite; }
+.history-activity[data-state="completed"] { color: var(--loci-text-primary); }
+.history-activity[data-state="failed"] { color: var(--loci-text-primary); }
+@keyframes loci-history-activity-pulse { 50% { opacity: .35; } }
+.history[data-reduce-motion="true"] .history-activity { animation: none; }
+@media (prefers-reduced-motion: reduce) { .history-activity { animation: none; } }
+
+.history-section-title { margin: var(--loci-size-8) var(--loci-size-12); color: var(--loci-text-tertiary); font: var(--loci-weight-semibold) var(--loci-size-11-5) var(--loci-font); text-transform: uppercase; }
+.history-start-chat { display: flex; align-items: center; gap: var(--loci-size-12); width: 100%; padding: var(--loci-size-5) var(--loci-sidebar-row-inset); border: 0; background: transparent; color: var(--loci-text-primary); text-align: left; }
+.history-start-icon { display: grid; place-items: center; flex: 0 0 var(--loci-setup-action-height); width: var(--loci-setup-action-height); height: var(--loci-setup-action-height); border-radius: var(--loci-size-9); background: color-mix(in srgb, var(--loci-text-primary) var(--loci-opacity-history-start), transparent); }
+.history-start-icon .loci-symbol { background: linear-gradient(var(--loci-text-primary) 0 0); }
+.history-start-copy { display: flex; flex-direction: column; gap: var(--loci-size-1); min-width: 0; }
+.history-start-title { font: var(--loci-weight-medium) var(--loci-size-14-5)/normal var(--loci-font); }
+.history-start-query { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--loci-text-secondary); font: var(--loci-size-12-5)/normal var(--loci-font); }
+.history-start-send { margin-left: auto; flex-shrink: 0; color: var(--loci-text-primary); }
+
+[data-platform="macos"] .history-start-title { line-height: var(--loci-sidebar-title-line-height); }
+[data-platform="macos"] .history-start-query { line-height: var(--loci-sidebar-preview-line-height); }
+
+/* The settings launcher that floats over the conversation while the sidebar is hidden. */
+.history-settings { position:absolute; z-index:2; left:calc(var(--loci-safe-left) + var(--loci-size-12)); bottom:calc(var(--loci-safe-bottom) + var(--loci-sidebar-feedback-bottom)); user-select:none; -webkit-user-select:none; }
+
+/* History recovery */
+.history-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--loci-size-4);margin:0 var(--loci-size-10) var(--loci-size-8);min-width:0;color:var(--loci-text-secondary);font:var(--loci-size-13)/1.5 var(--loci-font)}
+.history-recovery>span{min-width:0;overflow-wrap:anywhere}
+
+/* Feedback control */
+.history-feedback-recovery{flex:none;min-width:0;margin:0 var(--loci-size-12);padding:var(--loci-size-8) 0 0;color:var(--loci-text-secondary);font:var(--loci-size-13)/1.5 var(--loci-font);overflow-wrap:anywhere}
+/* Rename editor */
+.history-entry { position:relative; }
+.history-rename { position:absolute; top:0; right:0; opacity:0; }
+.history-entry:focus-within .history-rename,.history[data-input-mode=touch] .history-rename { opacity:1; }
+.history-entry:has(.history-rename) .loci-row { padding-right:calc(var(--loci-size-40) + var(--loci-size-20)); }
+.history-title-editor { margin:var(--loci-size-8); }
+.history-title-editor p { color:var(--loci-text-secondary); font:var(--loci-size-12)/1.4 var(--loci-font); overflow-wrap:anywhere; }
+.history-rename { padding:var(--loci-size-5); border:var(--loci-size-1) solid transparent; border-radius:var(--loci-size-4); background:var(--loci-bg-card); color:var(--loci-text-secondary); font:var(--loci-size-12)/normal var(--loci-font); cursor:default; }
+.history-rename:disabled { opacity:.5; }
+
+.history[data-input-mode=touch] :is(.history-rename,.history-title-editor .loci-field) { min-height:var(--loci-size-44); }
+@media (hover:hover) and (pointer:fine) { .history-entry:hover .history-rename { opacity:1; } .history-rename:hover:enabled { background:var(--loci-bg-input); border-color:var(--loci-separator); } }
+.history-rename:active:enabled { background:color-mix(in srgb, var(--loci-text-primary) 6%,var(--loci-bg-card)); }
+.history-more { position:absolute; top:0; right:var(--loci-size-4); bottom:0; display:grid; place-items:center; width:var(--loci-size-20); margin:0; padding:0; border:0; background:none; color:var(--loci-text-secondary); visibility:hidden; cursor:default; }
+.history-more .loci-symbol { --loci-symbol-width:var(--loci-size-16); --loci-symbol-height:var(--loci-size-16); width:var(--loci-size-16); height:var(--loci-size-16); font-size:var(--loci-size-16); }
+.history-more[data-open="true"], :root:not([data-pointer-focus="true"]) .history-entry:has(> .loci-row:focus-visible) > .history-more { visibility:visible; }
+.history-entry:has(> .history-more[data-open="true"]) > .loci-row .loci-row__line, :root:not([data-pointer-focus="true"]) .history-entry:has(> .history-more):has(> .loci-row:focus-visible) > .loci-row .loci-row__line { -webkit-mask-image:linear-gradient(to left, transparent var(--loci-size-14), #000 var(--loci-size-28)); mask-image:linear-gradient(to left, transparent var(--loci-size-14), #000 var(--loci-size-28)); }
+@media (hover:hover) and (pointer:fine) {
+  .history-entry:hover > .history-more { visibility:visible; }
+  .history-entry:has(> .history-more):hover > .loci-row .loci-row__line { -webkit-mask-image:linear-gradient(to left, transparent var(--loci-size-14), #000 var(--loci-size-28)); mask-image:linear-gradient(to left, transparent var(--loci-size-14), #000 var(--loci-size-28)); }
+  .history-more:hover { color:var(--loci-text-primary); }
+  :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-source-list .history-entry:has(> .history-more:hover) > .loci-row[data-style="sidebar"]:enabled:not([data-selected="true"]) { color:var(--loci-sidebar-ink); }
+  :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-source-list .history-entry:has(> .history-more:hover) > .loci-row[data-style="sidebar"]:enabled:not([data-selected="true"])::before { background:color-mix(in srgb, var(--loci-bg-input) 60%, transparent); }
+}
+
+/* Pin menu */
+.history-row-menu{font:var(--loci-weight-regular) 13px/1.3 var(--loci-font)}
+.history-menu-icon{display:inline-flex;flex:none;width:16px;height:16px;font-size:16px;color:var(--loci-text-secondary)}
+.history-menu-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.history-pin-failure button{border:1px solid transparent;border-radius:5px;background:var(--loci-bg-card);color:var(--loci-text-primary);font:inherit;cursor:default}
+
+.history-pin-failure{flex-shrink:0;margin:8px;padding:10px;border:1px solid var(--loci-separator);border-radius:8px;color:var(--loci-text-secondary);font:12px/1.4 var(--loci-font);overflow-wrap:anywhere}
+.history-pin-failure p{margin:0 0 6px}.history-pin-failure button{padding:5px 8px}
+.history[data-input-mode=touch] .history-pin-failure button{min-height:44px;min-width:44px}
+@media(hover:hover) and (pointer:fine){.history-pin-failure button:hover:enabled{background:var(--loci-bg-input)}}
+.history-pin-failure button:active:enabled{background:color-mix(in srgb, var(--loci-text-primary) 9%,transparent)}
+
+.history-search { display: flex; align-items: center; flex-shrink: 0; min-width: 0; height: var(--loci-chrome-search-paint-height); gap: var(--loci-size-5); margin: var(--loci-size-12); padding: 0 var(--loci-size-11); border: 0; border-radius: var(--loci-radius-capsule); background: var(--loci-bg-input); color: var(--loci-text-tertiary); box-shadow: inset 0 0 0 var(--loci-size-0-5) var(--loci-separator); }
+.history-search input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--loci-text-primary); caret-color: var(--loci-text-primary); font: inherit; outline: none; }
+.history-search input:focus-visible { outline: none; }
+.history-search input::placeholder { color: var(--loci-text-tertiary); }
+/* A focused search field has a clean ring in place of its hairline: an inset shadow on the same capsule as the fill. It is not an outline, because the shared focus sheet removes every outline. */
+.history-search:focus-within { box-shadow: inset 0 0 0 var(--loci-chrome-search-focus-ring-width) var(--loci-chrome-search-focus-ring); }
+[data-platform="macos"] .history-search { position: relative; isolation: isolate; background: transparent; box-shadow: none; }
+[data-platform="macos"] .history-search::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--loci-size-1); border-radius: var(--loci-radius-capsule); background: var(--loci-bg-input); box-shadow: inset 0 0 0 var(--loci-size-0-5) var(--loci-separator); pointer-events: none; }
+[data-platform="macos"] .history-search:focus-within::before { box-shadow: inset 0 0 0 var(--loci-chrome-search-focus-ring-width) var(--loci-chrome-search-focus-ring); }
+[data-platform="macos"] .history-search input::placeholder { font-weight: var(--loci-weight-medium); }
+
+.history[data-input-mode="touch"] .history-action { min-height: var(--loci-size-44); min-width: var(--loci-size-44); }
+/* A single-line sidebar row is shorter than a touch target, so touch input keeps each row at the touch minimum. */
+.history[data-input-mode="touch"] .loci-row[data-style="sidebar"] { min-height: var(--loci-size-44); }
+
+/* Rail: the sidebar narrowed to its icon buttons, centred in one column. Each action keeps its symbol and loses its label, so collapsing the sidebar takes the words away and leaves every symbol where it was. */
+.history[data-layout="rail"] .history-actions { display: flex; flex-direction: column; align-items: center; gap: var(--loci-size-4); padding-block: var(--loci-size-8) 0; }
+.history[data-layout="rail"] nav { margin-top: 0; padding-block: 0; overflow: hidden; }
+.history[data-layout="rail"] :is(nav, .history-actions, .history-footer) { padding-inline: 0; }
+.history[data-layout="rail"] .history-footer { flex-direction: column; align-items: center; gap: var(--loci-size-4); }
+.history[data-layout="rail"] .history-action { width: var(--loci-size-36); padding: 0; }
+.history[data-layout="rail"] .history-action > span:not(.loci-symbol, .feedback-ant) { display: none; }
+.history[data-layout="rail"][data-input-mode="touch"] .history-action { width: var(--loci-size-44); }
+.history-app-update, .history-link-invitation { flex-shrink: 0; min-width: 0; padding: 8px 10px; }
+/* The rail's update is one icon button, so its slot gives the whole column to it. */
+.history[data-layout="rail"] .history-app-update { padding: 0; }
+.history-settings .history-settings__icon { --loci-symbol-width:var(--loci-size-18); --loci-symbol-height:var(--loci-size-18); display:inline-block; width:var(--loci-size-18); height:var(--loci-size-18); font-size:var(--loci-size-18); line-height:1; transform:rotate(0deg); transition:transform 280ms ease-out; pointer-events:none; }
+.history-settings .history-settings__icon[data-rotated="true"] { transform:rotate(45deg); }
+.history-settings[data-reduce-motion="true"] .history-settings__icon { transition:none; }
+
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history { --loci-sidebar-ink: var(--loci-text-primary); --loci-sidebar-ink-secondary: var(--loci-text-secondary); --loci-sidebar-ink-tertiary: var(--loci-text-tertiary); gap: var(--loci-size-4); }
+.loci-side-nav { display: grid; gap: var(--loci-size-1); flex-shrink: 0; }
+.loci-nav { display: flex; align-items: center; gap: var(--loci-size-10); width: 100%; height: var(--loci-size-30); padding: 0 var(--loci-size-10); border: 0; border-radius: var(--loci-size-7); background: none; color: var(--loci-text-primary); font: var(--loci-weight-medium) 13.5px/1 var(--loci-font); text-align: left; white-space: nowrap; cursor: default; transition: background-color .16s var(--loci-ease), color .16s var(--loci-ease); }
+.loci-nav .loci-symbol { --loci-symbol-width: var(--loci-size-16); --loci-symbol-height: var(--loci-size-16); flex: none; width: var(--loci-size-16); height: var(--loci-size-16); font-size: var(--loci-size-16); color: var(--loci-text-secondary); transition: color .16s var(--loci-ease); }
+.loci-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.loci-nav__kbd { flex: none; color: var(--loci-text-on-fill); font: var(--loci-weight-medium) var(--loci-size-11-5)/1 var(--loci-font); }
+.loci-nav:disabled, .loci-nav:disabled .loci-symbol { color: var(--loci-text-tertiary); }
+.loci-nav[aria-current] { background: var(--loci-highlight); }
+.loci-nav[aria-current] .loci-symbol { color: var(--loci-text-primary); }
+.loci-nav:active:enabled:not([aria-current], [data-input-mode="touch"] *), .loci-nav[data-pressed="true"]:enabled:not([aria-current]) { background: var(--loci-bg-input); }
+@media (hover: hover) and (pointer: fine) { .loci-nav:hover:enabled:not([aria-current], [data-input-mode="touch"] *) { background: var(--loci-bg-input); } }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history nav { margin-top: var(--loci-size-14); padding: 0 0 var(--loci-size-16); scrollbar-width: thin; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .history:not([data-layout="rail"]) nav { margin-top: var(--loci-size-4); padding-top: var(--loci-size-10); scroll-padding-block: var(--loci-size-14); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--loci-size-14), #000 calc(100% - var(--loci-size-14)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--loci-size-14), #000 calc(100% - var(--loci-size-14)), transparent); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .history-section-title { margin: var(--loci-size-12) var(--loci-size-10) var(--loci-size-4); color: var(--loci-text-secondary); font: var(--loci-weight-semibold) var(--loci-size-11-5)/1.5 var(--loci-font); text-transform: none; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-section-title:first-child { margin-top: 0; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .history[data-layout="expanded"] .phone-copy-nav__heading { margin: var(--loci-size-12) var(--loci-size-10) var(--loci-size-4); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .history[data-layout="expanded"] .phone-copy-nav__heading > .history-section-title { margin: 0; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"] { margin: 0; padding: var(--loci-size-5) var(--loci-size-10); border-radius: var(--loci-size-7); font: var(--loci-weight-regular) 13.5px/1.5 var(--loci-font); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-source-list .loci-row[data-style="sidebar"]::before { inset: 0; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-source-list .loci-row[data-style="sidebar"][data-selected="true"] { font-weight: var(--loci-weight-medium); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-source-list .loci-row[data-style="sidebar"][data-selected="true"]::before { background: var(--loci-bg-input); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"][data-selected="true"]::before { background: var(--loci-highlight); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"][data-remembered="true"]::before { background: var(--loci-bg-input); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-entry > .loci-row[data-style="sidebar"] { margin-bottom: var(--loci-size-1); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"]:active:enabled:not([data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *), [data-phone="true"] .loci-source-list .loci-row[data-style="sidebar"][data-pressed="true"]:enabled:not([data-selected="true"]) { color: var(--loci-sidebar-ink); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"]:active:enabled:not([data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *) > *, [data-phone="true"] .loci-source-list .loci-row[data-style="sidebar"][data-pressed="true"]:enabled:not([data-selected="true"]) > * { --loci-text-primary: var(--loci-sidebar-ink); --loci-text-secondary: var(--loci-sidebar-ink-secondary); --loci-text-tertiary: var(--loci-sidebar-ink-tertiary); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"]) .loci-source-list .loci-row[data-style="sidebar"]:active:enabled:not([data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *)::before, [data-phone="true"] .loci-source-list .loci-row[data-style="sidebar"][data-pressed="true"]:enabled:not([data-selected="true"])::before { background: var(--loci-bg-input); }
+@media (hover: hover) and (pointer: fine) {
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-source-list .loci-row[data-style="sidebar"]:hover:enabled:not(:active, [data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *) { color: var(--loci-sidebar-ink); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-source-list .loci-row[data-style="sidebar"]:hover:enabled:not(:active, [data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *) > * { --loci-text-primary: var(--loci-sidebar-ink); --loci-text-secondary: var(--loci-sidebar-ink-secondary); --loci-text-tertiary: var(--loci-sidebar-ink-tertiary); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .loci-source-list .loci-row[data-style="sidebar"]:hover:enabled:not(:active, [data-selected="true"], [data-input-mode="touch"], [data-input-mode="touch"] *)::before { background: color-mix(in srgb, var(--loci-bg-input) 60%, transparent); }
+}
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-source-list .loci-row[data-style="sidebar"][aria-expanded="true"]::before { box-shadow: inset 0 0 0 var(--loci-size-2) var(--loci-accent); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-title-editor { margin: 0 0 var(--loci-size-1); border-radius: var(--loci-size-7); background: var(--loci-bg-card); box-shadow: inset 0 0 0 var(--loci-size-2) var(--loci-accent); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-title-editor .loci-field { display: block; height: auto; min-width: 0; min-height: 0; padding: var(--loci-size-5) var(--loci-size-10); border: 0; border-radius: inherit; background: transparent; font: var(--loci-weight-regular) 13.5px/1.5 var(--loci-font); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .loci-source-list .loci-row[data-style="sidebar"] .loci-row__line { gap: var(--loci-size-8); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-mark { --loci-symbol-width: var(--loci-size-16); --loci-symbol-height: var(--loci-size-16); width: var(--loci-size-16); height: var(--loci-size-16); font-size: var(--loci-size-16); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-selection { padding: var(--loci-size-10) var(--loci-size-4) 0 var(--loci-size-6); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-selection p { font: var(--loci-weight-medium) 13.5px/normal var(--loci-font); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu.loci-popover { min-width: 168px; padding: var(--loci-size-5); border: 0; border-radius: var(--loci-size-10); background: var(--loci-glass-material-strong); box-shadow: var(--loci-glass-specular), 0 0 0 var(--loci-size-0-5) var(--loci-separator), 0 14px 36px -8px var(--loci-lift); transform-origin: top right; animation: loci-ctx-in .14s var(--loci-ease); }
+@keyframes loci-ctx-in { from { opacity: 0; transform: scale(.97); } }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu.loci-menu { --loci-menu-active: var(--loci-send); --loci-menu-active-ink: var(--loci-send-ink); --loci-menu-danger: var(--loci-danger); --loci-menu-danger-active: var(--loci-danger-strong); --loci-menu-danger-active-ink: var(--loci-send-ink); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu .loci-menu__item { min-height: var(--loci-size-26); padding: 0 var(--loci-size-10); border-radius: var(--loci-size-5); font: var(--loci-weight-regular) 13.5px/1.3 var(--loci-font); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu .loci-menu__item > :is(.history-menu-icon, .loci-symbol) { display: none; }
+:root:not([data-pointer-focus="true"]) :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu .loci-menu__item:not([data-destructive="true"]):enabled:focus-visible { background: var(--loci-menu-active) !important; color: var(--loci-menu-active-ink) !important; box-shadow: none !important; }
+:root:not([data-pointer-focus="true"]) :is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu .loci-menu__item[data-destructive="true"]:enabled:focus-visible { background: var(--loci-menu-danger-active) !important; color: var(--loci-menu-danger-active-ink) !important; box-shadow: none !important; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-row-menu .loci-menu__separator { margin: var(--loci-size-4) var(--loci-size-8); }
+.history-mark-slot { display: contents; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-mark-slot { display: flex; flex: none; width: 0; height: var(--loci-size-16); margin-inline-end: calc(-1 * var(--loci-size-8)); overflow: hidden; transition: width .16s var(--loci-ease), margin-inline-end .16s var(--loci-ease); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-mark-slot[data-shown="true"] { width: var(--loci-size-16); margin-inline-end: 0; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-selection { animation: loci-selection-in .18s var(--loci-ease); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-selection[data-leaving="true"] { pointer-events: none; animation: loci-selection-out .18s var(--loci-ease) forwards; }
+@keyframes loci-selection-in { from { transform: translateY(-100%); opacity: 0; } }
+@keyframes loci-selection-out { to { transform: translateY(-100%); opacity: 0; } }
+.history[data-reduce-motion="true"] :is(.history-mark-slot, .history-selection) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .history :is(.history-mark-slot, .history-selection) { animation: none; transition: none; } }
+.history-entry[data-arriving="true"] { overflow: hidden; animation: loci-row-arrive .2s var(--loci-ease); }
+@keyframes loci-row-arrive { from { opacity: 0; transform: translateY(calc(-1 * var(--loci-size-6))); } to { opacity: 1; transform: none; } }
+.history-section-title[data-growing="true"] { overflow: hidden; animation: loci-heading-arrive .22s var(--loci-ease); }
+@keyframes loci-heading-arrive { from { max-height: 0; margin-block: 0 calc(-1 * var(--loci-size-12)); opacity: 0; } to { max-height: var(--loci-size-18); } }
+.history-entry[data-leaving="true"]:first-child:has(+ .history-section-title) { --loci-row-leave-tail: calc(-1 * var(--loci-size-12)); }
+.history-entry[data-leaving="true"] { display: grid; overflow: hidden; pointer-events: none; animation: loci-row-leave .2s var(--loci-ease) forwards; }
+.history-entry[data-leaving="true"] > * { min-height: 0; overflow: hidden; }
+@keyframes loci-row-leave { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; margin-bottom: var(--loci-row-leave-tail, 0px); opacity: 0; } }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) :is(.history-app-update, .history-link-invitation) { padding: 0 0 var(--loci-size-8); }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"]) .history-app-update:empty { display: none; }
+:is([data-platform="macos"], [data-platform="windows"], [data-platform="other"], [data-platform="ios"], [data-platform="android"], [data-phone="true"]) .history-link-invitation:has(> .loci-scard[data-leaving="true"]) { animation: loci-scard-slot-leave .18s var(--loci-ease) forwards; }
+@keyframes loci-scard-slot-leave { to { margin-bottom: calc(-1 * var(--loci-size-4)); padding-bottom: 0; } }
+.loci-side-foot { display: flex; align-items: center; gap: var(--loci-size-10); flex-shrink: 0; min-width: 0; padding: var(--loci-size-10) var(--loci-size-4) 0 var(--loci-size-6); border-top: var(--loci-size-1) solid var(--loci-separator); }
+.loci-side-foot__tile { display: grid; place-items: center; flex: none; width: var(--loci-size-30); height: var(--loci-size-30); border-radius: var(--loci-size-9); background: var(--loci-bg-input); color: var(--loci-text-secondary); }
+.loci-side-foot__text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.loci-side-foot__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--loci-weight-semibold) 13.5px/1.25 var(--loci-font); }
+.loci-side-foot__status { display: flex; align-items: center; gap: var(--loci-size-5); min-width: 0; color: var(--loci-text-secondary); font: var(--loci-weight-regular) var(--loci-size-12)/1.25 var(--loci-font); }
+.loci-side-foot__line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loci-side-foot__dot { flex: none; width: var(--loci-size-6); height: var(--loci-size-6); border-radius: 50%; background: var(--loci-text-tertiary); }
+.loci-side-foot__status[data-state="ready"] .loci-side-foot__dot { background: var(--loci-status-green); }
+.loci-side-foot__action, .loci-side-foot .history-settings.loci-button, .loci-side-foot > .history-action { position: relative; inset: auto; flex: none; display: grid; place-items: center; width: var(--loci-size-32); min-width: 0; height: var(--loci-size-32); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--loci-size-9); background: none; color: var(--loci-text-secondary); cursor: default; transition: background-color .16s var(--loci-ease), color .16s var(--loci-ease); }
+.history[data-input-mode] .loci-side-foot > :is(.loci-side-foot__action, .history-action) { min-width: 0; min-height: 0; }
+.loci-side-foot__tile .loci-symbol, .loci-side-foot__action .loci-symbol, .loci-side-foot .history-settings__icon { --loci-symbol-width: var(--loci-size-16); --loci-symbol-height: var(--loci-size-16); width: var(--loci-size-16); height: var(--loci-size-16); font-size: var(--loci-size-16); }
+:root[data-theme="light"] .loci-side-foot__action > .loci-symbol--appearance-light, :root[data-theme="dark"] .loci-side-foot__action > .loci-symbol--appearance-dark { display: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .loci-side-foot__action > .loci-symbol--appearance-light { display: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .loci-side-foot__action > .loci-symbol--appearance-dark { display: none; } }
+.loci-side-foot__action:active:enabled, .loci-side-foot > .history-action:active:enabled { background: var(--loci-bg-input); }
+.loci-side-foot .history-settings.loci-button { --loci-button-hover: transparent; }
+@media (hover: hover) and (pointer: fine) { .loci-side-foot__action:hover:enabled:not([data-input-mode="touch"] *) { color: var(--loci-text-primary); } }
+.loci-side-foot--desktop { gap: var(--loci-size-2); padding-inline: var(--loci-size-2); border-top: 0; }
+.loci-side-foot--desktop > #sidebar-feedback { margin-left: auto; }
+/* A native history menu is claimed before WebKit's first paint. A declined
+   presentation immediately restores the original menu, including its actions. */
+body[data-ipad-commands="true"] .history-row-menu[id^="conversation-actions-"][data-source-x][data-source-y]:not([data-ipad-menu-fallback]) {
+  opacity: 0; pointer-events: none; animation: none; transition: none;
+}
+.loci-ipad-brand { flex: 1; min-width: 0; max-width: var

@@ -1,0 +1,41 @@
+id,category,feature,priority,loci_source,fossai_status,notes
+F01,Core Chat,Sidebar with resizable/collapsible rail (308px / 60px),must,src/ui/scenes/conversation + sidebar.css,done,Search / New Chat / Pinned / Groups / Selection bar / Footer
+F02,Core Chat,Conversation CRUD (create/rename/pin/delete/multi-select),must,src/harness/storage + sidebar.css,done,Persisted in SQLite
+F03,Core Chat,Empty chat greeting (2-weight lead + bold keyword + starters),must,src/ui/scenes/conversation,done,Matches exact typography hierarchy
+F04,Core Chat,Floating/docked composer with auto-grow & mirror sizing,must,composer.css,done,Attach (+->x) + Draft + Voice + Follow-up + Send/Stop
+F05,Core Chat,Streaming assistant responses with Markdown/Code/Tables/Math,must,src/ui/components_core/markdown,done,Syntax highlighting + copy button + checklist + table fade
+F06,Core Chat,12-dot 3D orbital Thinking Formation glyph,must,thinking_formations.css,done,Exact extracted keyframes loci-formation-0..11
+F07,Core Chat,Tool activity cards & expandable reasoning timeline,must,src/ui/components/messages/tool_activity,done,Shows tool name / status / sources / duration
+F08,Core Chat,Multi-provider LLM engine (Ollama/OpenAI/Anthropic/Gemini/Custom),must,src/harness/crucible + urls,done,SSE streaming + automatic built-in fallback
+F09,Core Chat,Model picker popover with Auto badge & status dots,must,src/ui/model_manager,done,Inline model switching per chat
+F10,Core Chat,Command palette / conversation search (Cmd/Ctrl+K),must,src/ui/scenes/conversation,done,Instant full-text search across chats & commands
+F11,Core Chat,File attachments (drag-drop / picker / parse TXT/MD/JSON/CSV/Code/Img),must,src/harness/attachments,done,Preview pills + context injection
+F12,Core Chat,Message actions (copy / regenerate / edit / branch / feedback),should,src/ui/components/messages,done,Hover action bar
+F13,Core Chat,Activity dot on background chats (generating/completed/failed),should,sidebar.css,done,Pulsing dot for off-page turns
+F14,Tools,Web Search tool (DuckDuckGo API) with answer sources,must,src/harness/tools/search_engine,done,Real live API call with citations
+F15,Tools,Wikipedia lookup tool,should,src/harness/tools,done,Real live API call
+F16,Tools,Weather & Air Quality tool (Open-Meteo API),should,src/harness/tools,done,Real live API call
+F17,Tools,Crypto Price tool (CoinGecko API),should,src/harness/tools,done,Real live API call
+F18,Tools,Web Fetch / Page Reader tool,should,src/harness/tools/web_fetch,done,Clean text extraction from URLs
+F19,Tools,Interactive Chess board widget & tool card,should,src/ui/components/chess.rs,done,Warm wood palette + legal moves + check highlight + ledger
+F20,Tools,Calculator & safe expression evaluator,could,src/harness/tools,done,Instant math evaluation
+F21,Memories,Persistent Memory store (list/create/edit/delete/scope/search),must,src/ui/settings_core/memories.rs,done,Injected into system prompt automatically
+F22,Memories,Memory saved toast animation & inline card,should,keyframes: memory-saved-in,done,Matches Loci feedback polish
+F23,Studios,Images Studio (prompt composer/gallery/modes/shimmer/viewer/export),must,src/ui/scenes/images,done,Supports OpenAI/Gemini + local SVG artwork fallback
+F24,Studios,Mail Client (folders/threads/reader/composer/AI drafts/accounts),must,src/ui/scenes/mail,done,Local mailbox + IMAP/SMTP account config
+F25,Studios,Recording & Transcribe Studio (mic capture/waveform/timeline/summary/export),must,src/ui/scenes/recording,done,MediaRecorder + Web Speech API + AI summary
+F26,Studios,Floating Dictation Voice Pill (4-spot liquid orb + level bars),should,src/ui/scenes/dictation_overlay,done,Exact extracted --loci-voice-spot-1..4 palette
+F27,Studios,Slides Workspace (deck builder/live preview/speaker notes/HTML export),should,src/ui/scenes/slides,done,Generate decks from prompt or AI
+F28,Studios,Browser Stage (embedded URL preview & agent step log),could,src/ui/scenes/browser,done,Iframe/proxy stage with driving indicator
+F29,Studios,Smart Cursor quick-action assistant overlay,could,src/ui/scenes/smart_cursor,done,Context ring + quick rewrite/explain/summarize + history
+F30,Settings,Settings Overlay (all sections with sidebar nav),must,src/ui/scenes/settings,done,General/Appearance/Models/Voice/Memories/Skills/Agents/MCP/Mail/Data
+F31,Settings,Light/Dark/System themes + exact Loci color tokens,must,theme_blocks.css,done,Verified WCAG contrast
+F32,Settings,Typography switcher (Inter/Figtree/Literata/Young Serif/OpenDyslexic),must,all_tokens.txt,done,Live CSS variable switch + Reduce Motion toggle
+F33,Settings,Model Manager (installed/catalog/download ring/HF search),should,src/ui/model_manager,partial,Ollama pull integration + local catalog
+F34,Settings,Skills Manager (slash commands / reusable prompts),should,src/ui/settings_core/skills.rs,done,Autocomplete popover in composer via /
+F35,Settings,MCP Servers manager (add/toggle/remove/presets),should,src/ui/settings_core/mcp_servers.rs,done,Presets for Todoist/GitHub/Cloudflare/Slack
+F36,Settings,Local Agents & Bots manager,should,src/ui/settings_core/local_agents.rs,done,Custom system prompt/model/avatar/tools
+F37,Settings,Data & Backup (export/import JSON + clear data + diagnostics),must,src/ui/settings_core/data.rs,done,Full round-trip persistence
+F38,Settings,First-Run Onboarding flow (welcome/benefits/model/ready),should,src/ui/scenes/onboarding,partial,Triggerable from settings or fresh state
+F39,Linux,Native Linux desktop launcher (WebKitGTK / GTK3 window + script),must,src/harness/platform,done,Runs as standalone Linux app window named fossai
+F40,Motion,Signature Loci animations & reduced-motion support,must,keyframes.txt (177),done,Pen tilt/mic lean/attach rotate/send spring/orb/formation/pulse
