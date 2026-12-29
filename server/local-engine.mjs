@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseGgufFile } from './gguf.mjs';
+import { inferDaemon } from './infer-daemon.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const NATIVE_INFER = join(__dirname, '..', 'fossai-infer');

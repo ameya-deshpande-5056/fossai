@@ -1,8 +1,26 @@
 [Desktop Entry]
-Name=fossai
-Comment=Local-first AI workspace for Linux (clean-room recreation of Loci)
-Exec=/home/ameya/fossai/launch-fossai.sh
-Terminal=false
 Type=Application
-Categories=Utility;Development;Office;
-StartupWMClass=fossai
+Name=fossai
+Comment=Private, local-first AI workspace for Linux
+Exec=/home/ameya/fossai/launch-fossai.sh %u
+Icon=/home/ameya/fossai/assets/icons/fossai-256.png
+Terminal=false
+Categories=Utility;Office;Development;
+MimeType=x-scheme-handler/loci;x-scheme-handler/fossai;text/plain;image/png;image/jpeg;image/webp;
+Actions=NewChat;VoiceChat;Dictate;SmartCursor;
+
+[Desktop Action NewChat]
+Name=New Chat
+Exec=/home/ameya/fossai/launch-fossai.sh loci://compose
+
+[Desktop Action VoiceChat]
+Name=Voice Chat
+Exec=/home/ameya/fossai/launch-fossai.sh loci://voice
+
+[Desktop Action Dictate]
+Name=Dictation Overlay
+Exec=/home/ameya/fossai/fossai-desktop --dictate
+
+[Desktop Action SmartCursor]
+Name=Smart Cursor
+Exec=/home/ameya/fossai/fossai-desktop --smart-cursor

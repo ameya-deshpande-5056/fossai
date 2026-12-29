@@ -3,8 +3,9 @@
 > Source artifact: `/home/ameya/fossai/source/Loci-Private-Offline-AI_1.3.89_apkcube.apks` (59 MB split APK bundle, `vc=98`, `pkg=app.lociai.loci` / internal package `com.mwaldman.loci`).
 
 ## 1. Bundle Identity (Observed)
-- **Splits**: `base.apk` (34 MB), `split_config.arm64_v8a.apk` (37 MB), 23 language splits (`ar, de, en, es, et, fi, fr, hi, hu, in, it, ja, ko, ms, nl, pl, pt, ru, sv, th, tr, uk, vi, zh`), and 3 density splits (`tvdpi, xhdpi, xxxhdpi`).
-- **DEX files**: `classes.dex`, `classes2.dex` (76 `com.mwaldman.loci.*` classes, 933 PDFBox/FontBox classes, 35 PostHog classes).
+- **Splits**: `base.apk` (34 MB), `split_config.arm64_v8a.apk` (37 MB), 23 language splits (**4 full app locales** declared in `_generated_res_locale_config.xml`: `en-US` 1,644 app strings, `es` 1,794, `fr` 1,794, `pt-BR` 1,851; `zh` 225; remaining 19 splits are 75-string library boilerplate), and 3 density splits (`tvdpi, xhdpi, xxxhdpi`). All 29 APK splits use `DEFLATE` (method `8`).
+- **Database**: Room v14 (`LociDatabase_Impl.java`, identity hash `285202f2d2cc5d9c14dd39b2e49c3b93`) — exact 6 tables: `conversations` (21 cols), `chat_messages` (31 cols incl. `energy_wh`), `downloaded_models` (6), `user_memories` (6), `temporary_chat_purges` (4), `link_conversation_mirror_sources` (11).
+- **Native JNI**: `NativeLlamaBridge.java` exposes 36 JNI methods in `libloci_llama_jni.so`; `liblitertlm_jni.so` exposes 24 JNI methods; `libmtmd.so` compiles 30 multimodal vision/audio projector graphs.
 
 ## 2. Native ARM64 Libraries (`split_config.arm64_v8a.apk`)
 | Library | Size | Purpose |

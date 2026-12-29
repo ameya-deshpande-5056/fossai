@@ -12,13 +12,23 @@ A local-first Linux AI workspace built as a clean-room recreation inspired by Lo
 - **Global Hotkeys** (`fossai-hotkey`): X11 `XGrabKey` daemon (`Ctrl+Shift+Space` → Dictation Pill, `Ctrl+Shift+K` → Smart Cursor).
 - **Built-in Native Inference Engine** (`fossai-infer`):
   - Standalone C++20 + OpenMP (`AVX2`) + **Vulkan 1.1+** quantized GGUF engine — no Ollama or `llama-server` required to run local `.gguf` files.
+  - **Persistent `--daemon` JSON-Lines IPC mode** (`server/infer-daemon.mjs`) eliminating per-turn cold reloads, plus **KV-cache snapshots**, **prefix rewind & resumable generation**, **memory-budgeted residency & context shedding**, CUDA probe, and LoRA metadata loader.
   - **26 GGML tensor formats** verified in `--self-test`: `F32`, `F16`, `BF16`, `Q1_0`, `TQ1_0`, `TQ2_0`, `MXFP4`, `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q8_0`, `Q2_K`, `Q3_K`, `Q4_K`, `Q5_K`, `Q6_K`, `IQ1_S`, `IQ1_M`, `IQ2_XXS`, `IQ2_XS`, `IQ2_S`, `IQ3_XXS`, `IQ3_S`, `IQ4_NL`, `IQ4_XS`.
+  - **Full tokenizer & template suite**: GPT-2/LFM byte-level BPE + **SentencePiece (`▁`) DP tokenizer** (`--tokenizer-test`), **MiniJinja-style native chat templates** (`chatml`, `llama3`, `gemma`, `mistral`, `phi3`, `lfm` via `--render-chat`), and **GBNF constrained grammar decoding** (`--grammar-test`).
   - Native **LFM3 hybrid `ShortConv` + GQA + QK-Norm + `attn_gate` + `post_*_norm` + `NEOX` half-split RoPE + per-layer SWA `rope_freq_base_swa`**.
-  - Exact 256-entry GPT-2/LFM byte-level BPE encoder/decoder (`Ġ`, `Ċ`, `ĉ`, `č`, and all byte tokens) with per-unique-token repetition penalty (`seen_mask`, `1.15`).
   - Optional Vulkan `Q8_0` GPU compute offload (`--vulkan`) with packed 32-bit word loads, `vec4` register-cached inputs, Wave64 `subgroupAdd()`, cached per-weight descriptor sets, reusable fences, and batched `q/k/v` + `gate/up` dispatches.
   - Multimodal `mmproj` ViT vision (`--vision-test`) and audio mel+Conv1D (`--audio-test`) encoder kernels.
-- **Full Workspace UI**: Chat (with Read Aloud & Regenerate), Images, Mail (TLS IMAP sync + Google/Microsoft OAuth2 PKCE), Recording (Import Audio + VAD/diarization detection), Slides, Browser, Command Palette, Onboarding, and 14-tab Settings modal including **Model Manager** with native `.gguf` file picker (`zenity`).
-- **Live Tools & Integrations**: DuckDuckGo search, Wikipedia, Open-Meteo weather, CoinGecko crypto, Web Fetch, Calculator, interactive Chess, MCP (HTTP/SSE + stdio JSON-RPC), local OCR (`tesseract`), local TTS (`piper` / `espeak-ng` / `spd-say`), local image worker detection (ComfyUI / A1111 / `sd`), Slack/Discord bot gateway endpoints, self-hosted HMAC-SHA256 LAN relay, and Android AppFunction-style invoice extraction & document APIs.
+- **Full Workspace UI & Design System**:
+  - **690 CSS custom properties** (all 677 Loci vars present; exact dark-mode parity; 13 light-mode value diffs noted in `parity-gap-analysis.md`; `308px` sidebar / `60px` rail), **178 `@keyframes`** (49 wired into `src/`, 129 declared in `motion.css` incl. 12-dot orbital `loci-formation-0..11`), and **multi-size PNG/ICO/monochrome icon set** (`assets/icons/`).
+  - **24-locale selector** (`src/i18n/locales.ts`, RTL `ar` `dir`/`lang` toggle; 11–23 keys/locale currently defined, UI string wiring via `t()` pending — note Android v1.3.89 ships 4 full locales: `en-US`, `es`, `fr`, `pt-BR`).
+  - Scenes: Chat (with inline **FocusMode / ReasoningLevel / ResponseLength / Temporary Chat** toggles), Images, Mail (TLS IMAP sync + Google/Microsoft OAuth2 PKCE), Recording (Import Audio + VAD/diarization), Slides (**HTML + pure-Node PDF 1.4 export**), **Recipes** (CRUD + Markdown export), Browser, Command Palette, Onboarding, and expanded Settings panels (**Model Manager**, **Bots & Channels**, **Usage & Token Meter**, **Granular Tool Permissions**, **Phone Link QR**, **Language Selector**).
+- **Live Tools, Workflows & Integrations**:
+  - DuckDuckGo & **Exa** search, Wikipedia, Open-Meteo weather, CoinGecko crypto, Web Fetch, Calculator, interactive Chess, **Structured Grounding** (`zones`, `holidays`), **Places** (OpenStreetMap Nominatim), **Units converter**, **Scratchpad**, **Calendar** (verify/undo/dedup/ICS export), **Code Index & symbol search**, **Sandboxed Shell** (with background jobs & approval gate), **Device Control**, **Scheduled Tasks & Day Plan**, **Subagents**, **Deep Research supervisor**, **Video creation** probe, **Nudges & Consent Gate**.
+  - **Local OpenAI-compatible + MCP Agent API**: `GET /v1/models`, `POST /v1/chat/completions` (JSON & SSE), `POST /mcp` (JSON-RPC 2.0).
+  - **Phone-PC Link pairing**: QR SVG generator, PSK fingerprint, AES-256-GCM encrypted rendezvous, and read-only conversation mirror grants.
+  - **AppFunctions & Document Security**: Upgraded `extractInvoice` with exact source quotes, 1-indexed line-range excerpts, `untrusted_data` framing, and 64 KiB response cap; **AES-256-GCM + scrypt encrypted native backups**; **Memory scrubbing & Bring Memories import**; **Custom voices** (`GET/POST /api/voices`).
+  - **Linux Desktop Integration** (`fossai.desktop`): `loci://` & `fossai://` deep links, `text/plain` & `image/*` MIME share target, `NewChat`/`VoiceChat`/`Dictate`/`SmartCursor` desktop actions, autostart login item (`/api/system/autostart`), update check (`/api/system/update-check`), and desktop notifications (`/api/system/notify`).
+- **Cross-Platform Parity** ([`replica/parity-matrix.csv`](replica/parity-matrix.csv) & [`replica/parity-gap-analysis.md`](replica/parity-gap-analysis.md)): **78.3 / 100 Unified** (**81.9** Windows, **80.6** Android; 60 `yes`, 27 `partial`, 10 `no`, 1 `skip`; 21/26 must-haves done).
 - **Multi-Provider Support**: `fossai-infer` (local `.gguf`), Ollama, OpenAI, Anthropic, Google Gemini, Custom OpenAI-compatible endpoints, and automatic local fallback.
 
 ---
@@ -40,8 +50,10 @@ Measured on **AMD Ryzen 5 5625U (6C/12T, AVX2+FMA) + Radeon Vega 7 (`RADV RENOIR
 
 ```text
 fossai/
+├── assets/icons/                 # Multi-size PNGs (16..256), 8-layer fossai.ico, light/dark marks
 ├── native-engine/
 │   ├── fossai_infer.cpp          # C++20/OpenMP + Vulkan GGUF inference engine
+│   ├── fossai_daemon.hpp         # Persistent daemon, SentencePiece, templates, GBNF, KV snapshots
 │   ├── vulkan_matmul.comp/.spv   # FP32 Vulkan compute shader
 │   ├── vulkan_q8_0_matmul.comp/.spv  # Packed Wave64 Q8_0 Vulkan compute shader
 │   └── vendor/ggml/iq_tables.hpp # MIT-licensed GGML I-quant lookup tables
@@ -50,19 +62,29 @@ fossai/
 │   └── fossai-hotkey.c           # X11 global hotkey daemon
 ├── server/
 │   ├── index.mjs                 # HTTP/SSE API server & static dist host
-│   ├── db.mjs                    # node:sqlite + FTS5 schema & settings
+│   ├── routes-extended.mjs       # Extended parity API router (Agent API, Calendar, Recipes, Link, etc.)
+│   ├── db.mjs & db-migrations.mjs # node:sqlite (65 unique tables) + FTS5 + temporary chat auto-purge
+│   ├── infer-daemon.mjs          # Persistent fossai-infer --daemon JSON-Lines IPC client
 │   ├── providers.mjs             # Multi-provider & fossai-infer LLM routing
 │   ├── local-engine.mjs          # GGUF discovery, active model & llama-server/fossai-infer
 │   ├── gguf.mjs                  # Clean-room GGUF v2/v3 header reader
-│   ├── tools.mjs                 # Search, Wikipedia, weather, crypto, math, chess
+│   ├── tools.mjs & tools-extended.mjs # Core + Calendar/CodeIndex/Shell/Research/Grounding/Units tools
+│   ├── agent-api.mjs             # Local OpenAI-compatible (/v1/*) + /mcp JSON-RPC 2.0 server
+│   ├── link-protocol.mjs         # QR SVG pairing, PSK fingerprint & AES-256-GCM rendezvous
+│   ├── media-vision.mjs          # Pure-Node PDF 1.4 export, encrypted backups, memory scrub, voices, autostart
 │   ├── mcp.mjs                   # MCP client (HTTP/SSE + stdio JSON-RPC)
 │   ├── oauth.mjs, imap-client.mjs, mail-probe.mjs
 │   ├── attachments.mjs, ocr.mjs, audio.mjs, diarize.mjs, tts.mjs
 │   ├── image-worker.mjs, bot-gateway.mjs, relay.mjs, invoice.mjs
 │   └── embeddings.mjs, model-downloader.mjs, diagnostics.mjs
-├── src/                          # React 19 + TypeScript + Vite frontend
+├── src/
+│   ├── i18n/locales.ts           # 24-locale selector & RTL support (t() wiring pending)
+│   ├── scenes/                   # Chat, Images, Mail, Recording, Slides, Browser, Recipes, Settings
+│   ├── components/               # Composer, ThinkingGlyph, Sidebar, SettingsParityPanels, etc.
+│   └── styles/                   # tokens.css (690 vars), motion.css (178 @keyframes), app.css
 ├── tests/verify-all.mjs          # End-to-end API & feature verification
-├── replica/                      # Clean-room recon, architecture, schema & status docs
+├── replica/                      # Clean-room recon, architecture, schema, parity matrix & gap analysis
+├── fossai.desktop                # XDG desktop entry with loci:// deep links, MIME share & actions
 ├── install-fossai.sh             # Build & install binaries to ~/.local/bin
 ├── launch-fossai.sh              # Launch desktop app
 └── uninstall-fossai.sh           # Remove installed files

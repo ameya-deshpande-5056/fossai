@@ -1,6 +1,14 @@
 import { useRef, useState } from 'react';
-import { Plus, ArrowUp, Square, Mic, Globe, Paperclip, X, Sparkles } from 'lucide-react';
+import { Plus, ArrowUp, Square, Mic, Globe, Paperclip, X, Sparkles, Clock, Brain, SlidersHorizontal } from 'lucide-react';
 import type { Attachment, Skill } from '../types';
+
+export type FocusMode = 'balanced' | 'concise' | 'creative' | 'deep';
+export type ReasoningLevel = 'off' | 'low' | 'medium' | 'high';
+export type ResponseLength = 'short' | 'medium' | 'long';
+
+const FOCUS_CYCLE: FocusMode[] = ['balanced', 'concise', 'creative', 'deep'];
+const REASONING_CYCLE: ReasoningLevel[] = ['off', 'low', 'medium', 'high'];
+const LENGTH_CYCLE: ResponseLength[] = ['short', 'medium', 'long'];
 
 export function Composer({
   value,
@@ -15,6 +23,14 @@ export function Composer({
   attachments,
   onAddAttachments,
   onRemoveAttachment,
+  focusMode = 'balanced',
+  onChangeFocusMode,
+  reasoningLevel = 'medium',
+  onChangeReasoningLevel,
+  responseLength = 'medium',
+  onChangeResponseLength,
+  temporaryChat = false,
+  onToggleTemporaryChat,
   placeholder = 'Ask anything, type / for skills, or drop a file…',
 }: {
   value: string;
@@ -29,6 +45,14 @@ export function Composer({
   attachments: Attachment[];
   onAddAttachments: (files: Attachment[]) => void;
   onRemoveAttachment: (id: string) => void;
+  focusMode?: FocusMode;
+  onChangeFocusMode?: (m: FocusMode) => void;
+  reasoningLevel?: ReasoningLevel;
+  onChangeReasoningLevel?: (r: ReasoningLevel) => void;
+  responseLength?: ResponseLength;
+  onChangeResponseLength?: (l: ResponseLength) => void;
+  temporaryChat?: boolean;
+  onToggleTemporaryChat?: () => void;
   placeholder?: string;
 }) {
   const [attachOpen, setAttachOpen] = useState(false);
@@ -167,10 +191,44 @@ export function Composer({
 
         <div className="composer-meta-row">
           <div className="composer-chips">
-            <button className={`mini-toggle${webSearch ? ' on' : ''}`} onClick={onToggleWeb}>
+            <button className={`mini-toggle${webSearch ? ' on' : ''}`} onClick={onToggleWeb} title="Toggle live web search">
               <Globe size={12} />
               <span>Web</span>
             </button>
+            <button
+              className={`mini-toggle${focusMode !== 'balanced' ? ' on' : ''}`}
+              onClick={() => onChangeFocusMode?.(FOCUS_CYCLE[(FOCUS_CYCLE.indexOf(focusMode) + 1) % FOCUS_CYCLE.length])}
+              title="Cycle Focus Mode"
+            >
+              <Sparkles size={12} />
+              <span>{focusMode}</span>
+            </button>
+            <button
+              className={`mini-toggle${reasoningLevel !== 'off' ? ' on' : ''}`}
+              onClick={() => onChangeReasoningLevel?.(REASONING_CYCLE[(REASONING_CYCLE.indexOf(reasoningLevel) + 1) % REASONING_CYCLE.length])}
+              title="Cycle Reasoning Level"
+            >
+              <Brain size={12} />
+              <span>{reasoningLevel}</span>
+            </button>
+            <button
+              className={`mini-toggle${responseLength !== 'medium' ? ' on' : ''}`}
+              onClick={() => onChangeResponseLength?.(LENGTH_CYCLE[(LENGTH_CYCLE.indexOf(responseLength) + 1) % LENGTH_CYCLE.length])}
+              title="Cycle Response Length"
+            >
+              <SlidersHorizontal size={12} />
+              <span>{responseLength}</span>
+            </button>
+            {onToggleTemporaryChat && (
+              <button
+                className={`mini-toggle${temporaryChat ? ' on' : ''}`}
+                onClick={onToggleTemporaryChat}
+                title="Temporary Chat (auto-purge)"
+              >
+                <Clock size={12} />
+                <span>Temp</span>
+              </button>
+            )}
           </div>
           <span>Enter to send · Shift+Enter newline · / for skills</span>
         </div>

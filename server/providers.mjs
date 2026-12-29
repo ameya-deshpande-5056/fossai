@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
+import { inferDaemon } from './infer-daemon.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -171,13 +172,16 @@ export async function streamReply({
     if (chosen === 'fossai-infer' && existsSync(NATIVE_INFER)) {
       const ggufPath = resolveGgufModel();
       if (!ggufPath) throw new Error('No .gguf model loaded. Select one in Settings → Local Models.');
+      // Ensure persistent background inference daemon is warm (no cold reload for metadata/KV)
+      await inferDaemon.loadModel(ggufPath).catch(() => null);
       const userPrompt = messages[messages.length - 1]?.content || '';
-      const { stdout } = await execFileAsync(NATIVE_INFER, ['--run-gguf', ggufPath, userPrompt, '512'], { timeout: 180000 });
+      const maxTokens = settings.responseLength === 'concise' ? 256 : settings.responseLength === 'detailed' ? 2048 : 1024;
+      const { stdout } = await execFileAsync(NATIVE_INFER, ['--run-gguf', ggufPath, userPrompt, String(maxTokens)], { timeout: 300000 });
       const parsed = JSON.parse(stdout.trim());
       if (parsed.ok) {
         const cleanText = String(parsed.text || '').replace(/<think>\s*<\/think>\s*/gi, '').trimStart();
         await streamString(cleanText, onDelta, signal);
-        return { provider: 'fossai-infer', model: parsed.model || ggufPath.split('/').pop(), text: cleanText };
+        return { provider: 'fossai-infer', model: parsed.model || ggufPath.split('/').pop(), text: cleanText, daemon: inferDaemon.status() };
       }
       throw new Error(parsed.error || 'fossai-infer failed');
     }

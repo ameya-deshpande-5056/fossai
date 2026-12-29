@@ -577,6 +577,15 @@ select.pill-btn option {
 .tool-card-head:hover { background: color-mix(in srgb, var(--loci-bg-input) 50%, transparent); }
 .tool-card-title { font-weight: 600; color: var(--loci-text-primary); }
 .tool-card-body { padding: 0 12px 12px; border-top: 1px solid var(--loci-separator); }
+.msg-stats {
+  margin-left: 8px;
+  font-family: var(--loci-font-mono);
+  font-size: 11px;
+  color: var(--loci-text-tertiary);
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
 .source-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .source-chip {
   display: inline-flex;

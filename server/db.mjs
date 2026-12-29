@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { applyExtendedMigrations, purgeExpiredTemporaryChats } from './db-migrations.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -16,6 +17,8 @@ const schemaPath = join(ROOT, 'replica', 'schema.sql');
 if (existsSync(schemaPath)) {
   db.exec(readFileSync(schemaPath, 'utf8'));
 }
+applyExtendedMigrations(db);
+try { purgeExpiredTemporaryChats(db); } catch {}
 
 // SQLite FTS5 full-text search index (mirrors Loci's FTS/search tables)
 try {

@@ -76,6 +76,62 @@ static gboolean on_delete_event(GtkWidget *widget, GdkEvent *event, gpointer dat
 #endif
 }
 
+static int is_external_uri(const char *uri) {
+    if (!uri) return 0;
+    if (g_str_has_prefix(uri, "mailto:") || g_str_has_prefix(uri, "tel:")) return 1;
+    if (!g_str_has_prefix(uri, "http://") && !g_str_has_prefix(uri, "https://")) return 0;
+    char local_prefix[64];
+    snprintf(local_prefix, sizeof(local_prefix), "http://127.0.0.1:%d", g_port);
+    if (g_str_has_prefix(uri, local_prefix)) return 0;
+    snprintf(local_prefix, sizeof(local_prefix), "http://localhost:%d", g_port);
+    if (g_str_has_prefix(uri, local_prefix)) return 0;
+    return 1;
+}
+
+static void open_external_uri(const char *uri) {
+    if (!uri || !*uri) return;
+    GError *err = NULL;
+    if (!g_app_info_launch_default_for_uri(uri, NULL, &err)) {
+        if (err) g_error_free(err);
+        char *argv[] = { "xdg-open", (char *)uri, NULL };
+        g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL);
+    }
+}
+
+static gboolean on_decide_policy(WebKitWebView *webview,
+                                 WebKitPolicyDecision *decision,
+                                 WebKitPolicyDecisionType type,
+                                 gpointer data) {
+    (void)webview;
+    (void)data;
+    if (type == WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION ||
+        type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
+        WebKitNavigationPolicyDecision *nav = WEBKIT_NAVIGATION_POLICY_DECISION(decision);
+        WebKitNavigationAction *action = webkit_navigation_policy_decision_get_navigation_action(nav);
+        WebKitURIRequest *req = webkit_navigation_action_get_request(action);
+        const char *uri = req ? webkit_uri_request_get_uri(req) : NULL;
+        if (uri && is_external_uri(uri)) {
+            open_external_uri(uri);
+            webkit_policy_decision_ignore(decision);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static GtkWidget *on_create_web_view(WebKitWebView *webview,
+                                     WebKitNavigationAction *action,
+                                     gpointer data) {
+    (void)webview;
+    (void)data;
+    WebKitURIRequest *req = webkit_navigation_action_get_request(action);
+    const char *uri = req ? webkit_uri_request_get_uri(req) : NULL;
+    if (uri && is_external_uri(uri)) {
+        open_external_uri(uri);
+    }
+    return NULL;
+}
+
 static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer data) {
     (void)widget;
     WebKitWebView *webview = WEBKIT_WEB_VIEW(data);
@@ -196,6 +252,8 @@ int main(int argc, char *argv[]) {
 
     g_signal_connect(g_window, "delete-event", G_CALLBACK(on_delete_event), NULL);
     g_signal_connect(g_window, "key-press-event", G_CALLBACK(on_key_press), webview);
+    g_signal_connect(webview, "decide-policy", G_CALLBACK(on_decide_policy), NULL);
+    g_signal_connect(webview, "create", G_CALLBACK(on_create_web_view), NULL);
 
 #ifdef HAVE_APPINDICATOR
     AppIndicator *ind = app_indicator_new("fossai", "fossai", APP_INDICATOR_CATEGORY_APPLICATION_STATUS);

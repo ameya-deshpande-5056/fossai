@@ -20,6 +20,7 @@ import { getImageWorkerStatus, generateViaLocalWorker } from './image-worker.mjs
 import { handleSlackEvent, handleDiscordEvent, listGatewayEvents } from './bot-gateway.mjs';
 import { getRelayStatus, signRelayToken, verifyRelayToken, pushRelayMessage, listRelayMessages } from './relay.mjs';
 import { extractInvoiceFields } from './invoice.mjs';
+import { handleExtendedRoutes } from './routes-extended.mjs';
 import { hasTesseract, runLocalOcr } from './ocr.mjs';
 import { listWeightCatalog, downloadWeight, deleteWeight } from './model-downloader.mjs';
 import { getTtsStatus, synthesizeSpeech } from './tts.mjs';
@@ -309,6 +310,7 @@ async function handleApi(req, res, url) {
     const history = db.prepare('SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY created_at ASC').all(convId).slice(-20);
 
     const assistantMsgId = uid();
+    const genStartTs = now();
     emit('assistant_start', { messageId: assistantMsgId });
     let result = { provider: 'local-fallback', model: 'fossai-local', text: '' };
     try {
@@ -327,9 +329,20 @@ async function handleApi(req, res, url) {
     }
 
     const finishTs = now();
+    const durationMs = Math.max(1, finishTs - genStartTs);
+    const promptChars = systemPrompt.length + history.reduce((acc, m) => acc + String(m.content || '').length, 0);
+    const promptTokens = Math.max(1, Math.round(promptChars / 4));
+    const completionTokens = Math.max(1, Math.round(String(result.text || '').length / 4));
+    const tokPerSec = Number((completionTokens / (durationMs / 1000)).toFixed(1));
+    const stats = { promptTokens, completionTokens, durationMs, tokPerSec };
+    try {
+      db.prepare('INSERT INTO usage_events (id, provider, model, prompt_tokens, completion_tokens, duration_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(uid(), result.provider || 'local', result.model || 'fossai-local', promptTokens, completionTokens, durationMs, finishTs);
+    } catch {}
     const meta = {
       provider: result.provider,
       model: result.model,
+      stats,
       tools: toolResults,
       sources: toolResults.flatMap((t) => t.sources || []),
       widget: toolResults.find((t) => t.widget)?.widget || null,
@@ -1022,6 +1035,9 @@ function serveStatic(res, pathname) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
+    if (await handleExtendedRoutes(req, res, url, readBody)) {
+      return;
+    }
     if (url.pathname.startsWith('/api/')) {
       return await handleApi(req, res, url);
     }

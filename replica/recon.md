@@ -25,7 +25,7 @@
   - Nemotron 3 Diarization / Sortformer (`src/engine/model-sortformer`) for speaker diarization
   - Flux (`src/engine/model-flux`) for local image generation
   - Chat templates (MiniJinja), grammar, tokenizer, LoRA/adapters (`src/engine/learn`)
-- **Database**: SQLite (56 tables extracted from `.rdata` DDL; full-text search + vector embeddings).
+- **Database**: SQLite (**57 unique tables** extracted from `.rdata` DDL: 52 regular + 5 virtual, incl. 6 telemetry tables; full-text search + vector embeddings).
 - **Typography**: Inter, Figtree, Literata, Young Serif, OpenDyslexic (OFL), JetBrains Mono.
 - **Session replay / telemetry**: PostHog (`posthog-js 1.435.8`) with consent gating tables. *(Omitted/opt-in local-only in fossai for privacy.)*
 
@@ -87,7 +87,7 @@
 
 ## 7. Database Schema (Observed)
 
-56 tables extracted to `/home/ameya/fossai/analysis/schema_extracted.sql`, covering:
+57 unique tables extracted to `/home/ameya/fossai/analysis/schema_extracted.sql` (52 regular + 5 virtual), covering:
 - `conversations`, `messages`, `message_parts`, `streams`, `checkpoints`, `run_parts`
 - `drafts`, `draft_actions`, `draft_attachments`, `draft_preparations`
 - `memories`, `memory_grams`, `memory_words`, `memory_vectors`, `memory_native_origins`

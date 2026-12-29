@@ -16,6 +16,7 @@ import {
   Mail,
   Presentation,
   Globe,
+  UtensilsCrossed,
   Sun,
   Moon,
   Sparkles,
@@ -74,6 +75,7 @@ export function Sidebar({
     { id: 'recording', label: 'Voice', icon: Mic },
     { id: 'slides', label: 'Slides', icon: Presentation },
     { id: 'browser', label: 'Web', icon: Globe },
+    { id: 'recipes', label: 'Recipes', icon: UtensilsCrossed },
   ];
 
   const renderRow = (c: Conversation) => {

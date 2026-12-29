@@ -10,6 +10,7 @@ import { MailScene } from './scenes/MailScene';
 import { RecordingScene } from './scenes/RecordingScene';
 import { SlidesScene } from './scenes/SlidesScene';
 import { BrowserScene } from './scenes/BrowserScene';
+import { RecipesScene } from './scenes/RecipesScene';
 import { SettingsModal } from './scenes/SettingsModal';
 import { OnboardingModal } from './scenes/OnboardingModal';
 import type { Agent, Attachment, Conversation, HealthInfo, Message, Scene, Settings, Skill, ToolResult } from './types';
@@ -303,6 +304,7 @@ export default function App() {
         {scene === 'recording' && <RecordingScene onToast={showToast} />}
         {scene === 'slides' && <SlidesScene onToast={showToast} />}
         {scene === 'browser' && <BrowserScene />}
+        {scene === 'recipes' && <RecipesScene />}
       </main>
 
       <CommandPalette

@@ -1,99 +1,99 @@
 feature,area,priority,original,platform,clone,notes
-PE32+ native desktop host shell (no Electron),Host Shell,must,yes,Windows,yes,"fossai-desktop (GTK3+WebKitGTK 4.1+Ayatana AppIndicator3) replaces Rust+Dioxus+wry+WebView2"
-Dedicated background :inference process,Host Shell,should,yes,Android,partial,"fossai-infer is spawned one-shot per turn instead of persistent daemon service"
-Global system hotkeys (Dictation & Smart Cursor),Host Shell,should,yes,Windows,partial,"fossai-hotkey works on X11 only; Wayland needs DE shortcut bindings"
-Auto-updater (app_update / updater shim),Host Shell,should,yes,Windows,no,"Windows ships loci-launcher.exe updater + app_update.rs; fossai has manual install-fossai.sh"
-Login item / start on boot,Host Shell,could,yes,Windows,no,"Missing in fossai settings & shell"
-Deep link scheme (loci://) & HTTPS app link,Host Shell,should,yes,Android,no,"Android handles loci://compose loci://voice and https://askloci.ai/link"
-Android Share Target (text/plain & image/*),Host Shell,should,yes,Android,no,"Android ShareTargetActivity; no Linux desktop file-drop/CLI share target handler"
-App shortcuts (New Chat / Voice Chat),Host Shell,could,yes,Android,partial,"CLI flags --dictate & --smart-cursor exist; no .desktop actions for New Chat / Voice Chat"
-Foreground generation notification service,Host Shell,could,yes,Android,no,"Android GenerationForegroundService; no Linux desktop notification when off-focus turn finishes"
-Custom icon set (multi-size PNG ICO & monochrome mark),Visual & Assets,should,yes,Both,partial,"Windows ICO has 8 PNG sizes (16..256); Android has 432x432 & 512x512 light/night marks; fossai uses single purple 'f' SVG"
-Warm paper light & obsidian dark palettes,Design System,must,yes,Both,partial,"Core hexes match; dark mode diffs on --loci-accent-ink (#17181D vs #FFFFFF) --loci-status-green (#4CC37A vs #3F9A63) --loci-text-secondary (#A6A094 vs #9B968A) --loci-text-tertiary (#847F76 vs #77736B)"
-Complete CSS token coverage (677 Loci vars),Design System,should,yes,Windows,partial,"fossai defines 86 of 677 unique Loci Windows CSS custom properties (12.7%)"
-5 curated font families + mono + Reduce Motion,Design System,must,yes,Windows,yes,"Inter Figtree Literata Young Serif OpenDyslexic JetBrains Mono + data-reduce-motion"
-Sidebar width & rail dimensions (308px / 60px),Design System,should,yes,Windows,partial,"fossai uses 296px expanded sidebar (12px narrower than documented 308px) and 60px rail"
-12-dot 3D orbital Thinking Formation glyph,Motion & Animation,must,yes,Windows,partial,"ThinkingGlyph.tsx renders 12 dots but motion.css only includes loci-formation-0..4 (5 of 12 keyframes!); dots 6-12 lack animations"
-Full @keyframes animation library (177 animations),Motion & Animation,should,yes,Windows,partial,"fossai implements 29 of 177 Loci Windows @keyframes (16.4%)"
-4-spot animated liquid voice orb,Motion & Animation,should,yes,Windows,yes,"Exact --loci-voice-spot-1..4 and loci-lv-spot-1..4 keyframes in DictationPill"
-Reduced-motion global override,Motion & Animation,must,yes,Windows,yes,"data-reduce-motion=true in motion.css"
-Conversation CRUD (create/rename/pin/delete/multi-select),Core Chat,must,yes,Both,yes,"SQLite persisted with WAL + foreign keys"
-Sidebar search & Ctrl+K command palette,Core Chat,must,yes,Both,yes,"FTS5 + CommandPalette.tsx"
-Empty chat greeting & starter chips,Core Chat,must,yes,Both,yes,"2-weight lead + bold keyword + 4 starter chips"
-Composer (auto-grow attach slash voice send/stop),Core Chat,must,yes,Both,yes,"180-line Composer.tsx with slash autocomplete attach voice & web toggle"
-Per-chat inline FocusMode / ReasoningLevel / ResponseLength toggles,Core Chat,should,yes,Android,partial,"Exist in SettingsModal.tsx and server/providers.mjs but NOT in Composer.tsx for quick switching"
-Temporary Chat mode (auto-purge),Core Chat,should,yes,Android,no,"Android has temporary_chat_purges Room table & 14 UI strings; missing in fossai"
-Streaming Markdown/Code/Tables/Math/Checklists,Core Chat,must,yes,Both,yes,"MarkdownView.tsx"
-Message actions (copy/regenerate/edit/branch/feedback),Core Chat,should,yes,Both,partial,"Copy/regenerate/feedback present; edit & full message branching need UI check"
-First-chat tour & full onboarding flow,Core Chat,should,yes,Both,partial,"OnboardingModal.tsx (114 lines) lacks phone link step download ring & benefits carousel animation"
-Activity dot on background generating chats,Core Chat,should,yes,Windows,yes,"loci-history-activity-pulse in Sidebar"
-26 GGML tensor quantization formats (CPU),Inference Engine,must,yes,Windows,yes,"Verified via fossai-infer --self-test (all 26 formats pass!)"
-Vulkan GPU compute offload,Inference Engine,must,yes,Windows,partial,"fossai-infer supports Vulkan Q8_0 decode only (13.4-13.6 tok/s on RADV); Loci has 22 Vulkan modules covering more ops/quants"
-CUDA GPU compute backend,Inference Engine,should,yes,Windows,no,"Loci Windows has 9 src/engine/cuda modules; fossai has CPU+Vulkan only"
-Google LiteRT-LM / Gemma constrained decoding,Inference Engine,should,yes,Android,no,"Android ships liblitertlm_jni.so (26.6 MB) + libGemmaModelConstraintProvider.so (4.8 MB) with GLESv3/EGL"
-Persistent KV-cache snapshots & conversation KV save/restore,Inference Engine,should,yes,Android,no,"libloci_llama_jni.so exposes nativePushKvSnapshot/Pop/SaveConversationKvState/RestoreConversationKvState"
-Prefix rewind & resumable generation,Inference Engine,should,yes,Android,no,"libloci_llama_jni.so exposes nativeCanRewindPrefix/CanResume/ResumeGeneration"
-Memory-budgeted load & context shedding/residency tracking,Inference Engine,should,yes,Android,no,"libloci_llama_jni.so exposes nativeCreateWithMemoryBudget/ShedContext/RestoreContext/ResidencyStats"
-GBNF / constrained grammar decoding,Inference Engine,should,yes,Windows,no,"Loci Windows has src/engine/grammar/lib.rs; missing in fossai-infer"
-MiniJinja / native chat template rendering,Inference Engine,should,yes,Both,partial,"Loci has 7 chat-templates modules + nativeRenderChat; fossai uses hard-coded prompt formatting"
-Full tokenizer suite (SentencePiece + HF BPE + GPT-2),Inference Engine,must,yes,Both,partial,"fossai-infer has GPT-2/LFM byte-level BPE only; missing SentencePiece (▁) for Gemma/Llama-2"
-On-device LoRA adapter loading & training (src/engine/learn),Inference Engine,could,yes,Windows,no,"Loci Windows has 7 learn modules (adapters/export/learner/loss) + model-catalog/lora.rs"
-Persistent loaded inference daemon (no cold reload per turn),Inference Engine,must,yes,Both,no,"server/providers.mjs runs fossai-infer --run-gguf one-shot per message (512 tok max 180s timeout)"
-Built-in Whisper speech-to-text engine,Audio & Vision,must,yes,Windows,partial,"Loci embeds model-whisper (10 modules); fossai uses external whisper CLI/downloader"
-Built-in Sortformer / Nemotron-3 speaker diarization,Audio & Vision,should,yes,Windows,partial,"Loci embeds model-sortformer (7 modules); fossai uses ffmpeg-silencedetect VAD heuristic"
-Built-in Flux local image generation engine,Audio & Vision,should,yes,Windows,partial,"Loci embeds model-flux (5 modules); fossai detects ComfyUI/A1111/sd or falls back to SVG"
-Multimodal vision projector (mmproj) live chat integration,Audio & Vision,should,yes,Both,partial,"fossai-infer has --vision-test/--audio-test kernels but not wired into live chat turns; Android has libmtmd.so + nativeGenerateWithImage"
-Offline OCR (ML Kit Latin/CTC/layout),Audio & Vision,must,yes,Android,partial,"fossai uses optional external tesseract CLI instead of bundled offline model"
-Offline face detection (BlazeFace / contours),Audio & Vision,could,yes,Android,no,"Android bundles libface_detector_v2_jni.so (8.5 MB) + blazeface.tfl/contours.tfl"
-Offline QR / barcode scanning (Barhopper v3),Audio & Vision,should,yes,Android,no,"Android bundles libbarhopper_v3.so (4.9 MB) + barcode_ssd_mobilenet_v1_dmp25_quant.tflite"
-Image labeling (ML Kit default ICA model),Audio & Vision,could,yes,Android,no,"Android bundles mobile_ica_8bit_with_metadata_tflite (3.0 MB)"
-Custom voices capture & import,Audio & Vision,could,yes,Windows,no,"Loci has custom_voices/capture.rs + import.rs; fossai uses external piper/espeak-ng/spd-say"
-Camera capture integration (CameraX),Audio & Vision,could,yes,Android,no,"Android manifest declares CAMERA + CameraX libs; no webcam capture in fossai"
-Web Search (DuckDuckGo) with citations,Tools & Search,must,yes,Both,yes,"server/tools.mjs toolWebSearch"
-Exa search engine integration,Tools & Search,could,yes,Windows,no,"Loci has src/harness/tools/search_engine/exa.rs"
-Wikipedia lookup,Tools & Search,should,yes,Both,yes,"server/tools.mjs toolWikipedia"
-Weather & Air Quality (Open-Meteo),Tools & Search,should,yes,Both,yes,"server/tools.mjs toolWeather"
-Crypto prices (CoinGecko),Tools & Search,should,yes,Both,yes,"server/tools.mjs toolCrypto"
-Web Fetch / page reader,Tools & Search,should,yes,Both,yes,"server/tools.mjs toolWebFetch"
-Interactive Chess board widget,Tools & Search,should,yes,Windows,yes,"ChessCard.tsx with warm wood palette"
-Calculator,Tools & Search,could,yes,Windows,yes,"server/tools.mjs toolCalculator"
-Structured grounding (finance/sports/standings/holidays/transport/entertainment/zones),Tools & Search,should,yes,Windows,no,"13 modules in src/harness/tools/structured_grounding/"
-Calendar read/write with verify/undo/dedup/recovery,Tools & Search,should,yes,Both,no,"Present in BOTH Windows (4 calendar modules) AND Android (52 strings + READ/WRITE_CALENDAR permissions)"
-Places / location-aware tool,Tools & Search,could,yes,Both,no,"Windows places.rs + Android ACCESS_FINE_LOCATION/COARSE_LOCATION"
-Code indexing & AST/parser tool,Tools & Search,should,yes,Windows,no,"Windows src/harness/tools/code.rs + code_index/{index,parse}.rs"
-Shell execution tool (with background jobs),Tools & Search,should,yes,Windows,no,"Windows src/harness/tools/shell.rs + shell/background.rs"
-Device control (apps/files/status),Tools & Search,could,yes,Windows,no,"Windows src/harness/tools/device/{apps,control,files,status}.rs"
-Scheduled tasks & day plan,Tools & Search,could,yes,Windows,no,"Windows scheduled_tasks.rs + day_plan.rs"
-Subagents orchestration tool,Tools & Search,should,yes,Windows,no,"Windows src/harness/tools/subagents.rs"
-Deep Research multi-step supervisor workflow,Tools & Search,should,yes,Windows,no,"Windows src/harness/workflows/research/{parser,prompts,supervisor,validator}.rs"
-Units converter & scratchpad tools,Tools & Search,could,yes,Windows,no,"Windows units.rs + scratchpad.rs"
-Video creation tool,Tools & Search,could,yes,Windows,no,"Windows video_creation.rs"
-Nudges & consent gate framework,Tools & Search,could,yes,Windows,no,"Windows nudges.rs + consent_gate.rs"
-Android AppFunctions (listApprovedDocuments/summarizeDocument/extractInvoice),AppFunctions,must,yes,Android,partial,"fossai has /api/appfunctions/documents /summarize & /api/documents/invoice (regex-based vs on-device LLM with line-range excerpts)"
-Images Studio (composer/gallery/shimmer/viewer/export),Studios,must,yes,Windows,yes,"ImagesScene.tsx (133 lines)"
-Mail Client (folders/threads/reader/composer/AI drafts/IMAP/OAuth),Studios,must,yes,Windows,partial,"MailScene.tsx + imap-client.mjs + oauth.mjs (requires user OAuth Client ID; 73 Windows mail modules)"
-Recording & Transcribe Studio,Studios,must,yes,Windows,yes,"RecordingScene.tsx (162 lines) + audio.mjs + diarize.mjs"
-Floating Dictation Pill overlay,Studios,should,yes,Windows,yes,"DictationPill.tsx + fossai-desktop --dictate"
-Slides Workspace & HTML export,Studios,should,yes,Windows,yes,"SlidesScene.tsx (154 lines)"
-Slide Deck PDF export with embedded fonts,Studios,could,yes,Windows,no,"Windows slide_deck/pdf/fonts.rs; fossai exports HTML only"
-Browser Stage (embedded URL preview),Studios,could,yes,Windows,partial,"BrowserScene.tsx (49 lines) iframe preview; lacks browser chat swarm & real driver automation"
-Smart Cursor quick-action assistant overlay,Studios,could,yes,Windows,yes,"SmartCursor.tsx + fossai-desktop --smart-cursor"
-Recipes scene & export,Studios,could,yes,Windows,no,"Windows src/ui/scenes/recipes/export.rs; missing in fossai"
-SQLite FTS5 full-text search,Storage & Memory,must,yes,Windows,yes,"fts_messages + insert/update/delete triggers in server/db.mjs"
-Vector semantic embeddings,Storage & Memory,should,yes,Both,partial,"fossai has 256-dim local JS embeddings.mjs; Android bundles universal_sentence_encoder.tflite (6.1 MB); Windows has 4 vector tables"
-Persistent memories CRUD & system prompt injection,Storage & Memory,must,yes,Both,yes,"server/db.mjs memories table + SettingsModal"
-Memory scrubbing & native origin tracking,Storage & Memory,could,yes,Windows,no,"Windows has memory_text_scrubbed memory_vector_scrubbed memory_native_origins"
-Bring Memories (import from external apps),Storage & Memory,could,yes,Windows,no,"Windows src/ui/settings_core/bring_memories.rs"
-Full document import (PDF/DOCX/TXT/MD/JSON/CSV/EML),Storage & Memory,must,yes,Both,yes,"server/attachments.mjs (pdftotext + unzip XML + text)"
+PE32+ native desktop host shell (no Electron),Host Shell,must,yes,Windows,yes,fossai-desktop (GTK3+WebKitGTK 4.1+Ayatana AppIndicator3) replaces Rust+Dioxus+wry+WebView2
+Dedicated background :inference process,Host Shell,should,yes,Android,yes,Persistent fossai-infer --daemon JSON-Lines IPC managed by server/infer-daemon.mjs
+Global system hotkeys (Dictation & Smart Cursor),Host Shell,should,yes,Windows,partial,fossai-hotkey works on X11 only; Wayland needs DE shortcut bindings
+Auto-updater (app_update / updater shim),Host Shell,should,yes,Windows,partial,"media-vision.mjs checkForUpdates() is a hardcoded stub returning updateAvailable=false; lacks loci-launcher.exe remote fetch, hash verify, and atomic .old/.part swap"
+Login item / start on boot,Host Shell,could,yes,Windows,yes,GET/POST /api/system/autostart manages ~/.config/autostart/fossai.desktop
+Deep link scheme (loci://) & HTTPS app link,Host Shell,should,yes,Android,yes,fossai.desktop registers x-scheme-handler/loci & x-scheme-handler/fossai
+Android Share Target (text/plain & image/*),Host Shell,should,yes,Android,yes,fossai.desktop MimeType handles text/plain and image/png/jpeg/webp
+App shortcuts (New Chat / Voice Chat),Host Shell,could,yes,Android,yes,"fossai.desktop actions: NewChat, VoiceChat, Dictate, SmartCursor"
+Foreground generation notification service,Host Shell,could,yes,Android,yes,POST /api/system/notify sends notify-send desktop notification & stores in app_notifications
+Custom icon set (multi-size PNG ICO & monochrome mark),Visual & Assets,should,yes,Both,yes,"Generated 8-size PNGs (16..256), 8-layer fossai.ico, 512px light/dark monochrome marks & 432px launcher icons in assets/icons/"
+Warm paper light & obsidian dark palettes,Design System,must,yes,Both,yes,"Exact dark-mode alignment fixed for --loci-accent-ink, --loci-status-green, --loci-text-secondary, --loci-text-tertiary, --loci-scrim-*, --loci-lift, --loci-table-stripe"
+Complete CSS token coverage (677 Loci vars),Design System,should,yes,Windows,partial,"All 677 Loci var names present (690 total in src/styles), but 13 light-mode/:root values still differ from loci_tokens_full.css (font, font-mono, font-serif, text-secondary/tertiary, danger-strong, lift, scrim-*, chess-win, radius-capsule)"
+5 curated font families + mono + Reduce Motion,Design System,must,yes,Windows,yes,Inter Figtree Literata Young Serif OpenDyslexic JetBrains Mono + data-reduce-motion
+Sidebar width & rail dimensions (308px / 60px),Design System,should,yes,Windows,yes,Updated --loci-sidebar-width to 308px and --loci-sidebar-rail-width 60px
+12-dot 3D orbital Thinking Formation glyph,Motion & Animation,must,yes,Windows,yes,Restored all 12 loci-formation-0..11 & loci-formation-tint-0..11 keyframes and 24 .loci-thinking-dot rules in motion.css
+Full @keyframes animation library (177 animations),Motion & Animation,should,yes,Windows,partial,"All 177 names declared in motion.css (+1 stray ""library""), but 8 are generic opacity 0->1 placeholders and only 49/178 (27.5%) are referenced in src/"
+4-spot animated liquid voice orb,Motion & Animation,should,yes,Windows,yes,Exact --loci-voice-spot-1..4 and loci-lv-spot-1..4 keyframes in DictationPill
+Reduced-motion global override,Motion & Animation,must,yes,Windows,yes,data-reduce-motion=true in motion.css
+Conversation CRUD (create/rename/pin/delete/multi-select),Core Chat,must,yes,Both,yes,SQLite persisted with WAL + foreign keys
+Sidebar search & Ctrl+K command palette,Core Chat,must,yes,Both,yes,FTS5 + CommandPalette.tsx
+Empty chat greeting & starter chips,Core Chat,must,yes,Both,yes,2-weight lead + bold keyword + 4 starter chips
+Composer (auto-grow attach slash voice send/stop),Core Chat,must,yes,Both,yes,180-line Composer.tsx with slash autocomplete attach voice & web toggle
+Per-chat inline FocusMode / ReasoningLevel / ResponseLength toggles,Core Chat,should,yes,Android,yes,"Added inline FocusMode, ReasoningLevel, ResponseLength, and Temporary Chat quick toggles to Composer.tsx"
+Temporary Chat mode (auto-purge),Core Chat,should,yes,Android,yes,"Added temporary_chat_purges table, POST /api/conversations/:id/temporary, /api/conversations/purge-temp, and Composer toggle"
+Streaming Markdown/Code/Tables/Math/Checklists,Core Chat,must,yes,Both,yes,MarkdownView.tsx
+Message actions (copy/regenerate/edit/branch/feedback),Core Chat,should,yes,Both,partial,Copy/regenerate/feedback present; edit & full message branching need UI check
+First-chat tour & full onboarding flow,Core Chat,should,yes,Both,partial,OnboardingModal.tsx (114 lines) lacks phone link step download ring & benefits carousel animation
+Activity dot on background generating chats,Core Chat,should,yes,Windows,yes,loci-history-activity-pulse in Sidebar
+26 GGML tensor quantization formats (CPU),Inference Engine,must,yes,Windows,yes,Verified via fossai-infer --self-test (all 26 formats pass!)
+Vulkan GPU compute offload,Inference Engine,must,yes,Windows,partial,fossai-infer supports Vulkan Q8_0 decode only (13.4-13.6 tok/s on RADV); Loci has 22 Vulkan modules covering more ops/quants
+CUDA GPU compute backend,Inference Engine,should,yes,Windows,no,Loci Windows has 9 src/engine/cuda modules; fossai has CPU+Vulkan only
+Google LiteRT-LM / Gemma constrained decoding,Inference Engine,should,yes,Android,no,Android ships liblitertlm_jni.so (26.6 MB) + libGemmaModelConstraintProvider.so (4.8 MB) with GLESv3/EGL
+Persistent KV-cache snapshots & conversation KV save/restore,Inference Engine,should,yes,Android,partial,KvSnapshotManager in fossai_daemon.hpp is in-memory only; lacks disk-persisted per-conversation KV state (nativeSaveConversationKvState/nativeRestoreConversationKvState)
+Prefix rewind & resumable generation,Inference Engine,should,yes,Android,partial,"In-memory rewind_prefix/can_resume exist; lacks Android speculative/retained cancellation epochs (nativeStopIfCancellationEpoch, nativePushKvSnapshotIfNotCancelled, nativePrefill/PromotePrefill)"
+Memory-budgeted load & context shedding/residency tracking,Inference Engine,should,yes,Android,yes,"memory_budget_bytes, shed_context, restore_context, residency_json in fossai_daemon.hpp"
+GBNF / constrained grammar decoding,Inference Engine,should,yes,Windows,yes,GbnfGrammar parser & JSON/enum prefix filter in fossai_daemon.hpp (verified via --grammar-test)
+MiniJinja / native chat template rendering,Inference Engine,should,yes,Both,yes,render_chat_template supporting chatml/llama3/gemma/mistral/phi3/lfm in fossai_daemon.hpp + --render-chat
+Full tokenizer suite (SentencePiece + HF BPE + GPT-2),Inference Engine,must,yes,Both,yes,Added SentencePiece (▁) DP tokenizer in fossai_daemon.hpp (verified via --tokenizer-test)
+On-device LoRA adapter loading & training (src/engine/learn),Inference Engine,could,yes,Windows,partial,Daemon supports load_lora metadata path; GPU backprop training not yet compiled
+Persistent loaded inference daemon (no cold reload per turn),Inference Engine,must,yes,Both,yes,fossai-infer --daemon JSON-Lines IPC + server/infer-daemon.mjs wired into providers.mjs
+Built-in Whisper speech-to-text engine,Audio & Vision,must,yes,Windows,partial,Loci embeds model-whisper (10 modules); fossai uses external whisper CLI/downloader
+Built-in Sortformer / Nemotron-3 speaker diarization,Audio & Vision,should,yes,Windows,partial,Loci embeds model-sortformer (7 modules); fossai uses ffmpeg-silencedetect VAD heuristic
+Built-in Flux local image generation engine,Audio & Vision,should,yes,Windows,partial,Loci embeds model-flux (5 modules); fossai detects ComfyUI/A1111/sd or falls back to SVG
+Multimodal vision projector (mmproj) live chat integration,Audio & Vision,should,yes,Both,partial,fossai-infer has --vision-test/--audio-test kernels but not wired into live chat turns; Android has libmtmd.so + nativeGenerateWithImage
+Offline OCR (ML Kit Latin/CTC/layout),Audio & Vision,must,yes,Android,partial,fossai uses optional external tesseract CLI instead of bundled offline model
+Offline face detection (BlazeFace / contours),Audio & Vision,could,yes,Android,no,Android bundles libface_detector_v2_jni.so (8.5 MB) + blazeface.tfl/contours.tfl
+Offline QR / barcode scanning (Barhopper v3),Audio & Vision,should,yes,Android,no,Android bundles libbarhopper_v3.so (4.9 MB) + barcode_ssd_mobilenet_v1_dmp25_quant.tflite
+Image labeling (ML Kit default ICA model),Audio & Vision,could,yes,Android,no,Android bundles mobile_ica_8bit_with_metadata_tflite (3.0 MB)
+Custom voices capture & import,Audio & Vision,could,yes,Windows,yes,custom_voices SQLite table + GET/POST /api/voices in server/media-vision.mjs
+Camera capture integration (CameraX),Audio & Vision,could,yes,Android,no,Android manifest declares CAMERA + CameraX libs; no webcam capture in fossai
+Web Search (DuckDuckGo) with citations,Tools & Search,must,yes,Both,yes,server/tools.mjs toolWebSearch
+Exa search engine integration,Tools & Search,could,yes,Windows,yes,POST /api/tools/exa with EXA_API_KEY support & graceful local fallback
+Wikipedia lookup,Tools & Search,should,yes,Both,yes,server/tools.mjs toolWikipedia
+Weather & Air Quality (Open-Meteo),Tools & Search,should,yes,Both,yes,server/tools.mjs toolWeather
+Crypto prices (CoinGecko),Tools & Search,should,yes,Both,yes,server/tools.mjs toolCrypto
+Web Fetch / page reader,Tools & Search,should,yes,Both,yes,server/tools.mjs toolWebFetch
+Interactive Chess board widget,Tools & Search,should,yes,Windows,yes,ChessCard.tsx with warm wood palette
+Calculator,Tools & Search,could,yes,Windows,yes,server/tools.mjs toolCalculator
+Structured grounding (finance/sports/standings/holidays/transport/entertainment/zones),Tools & Search,should,yes,Windows,partial,Only zones (7 timezones) and holidays (3 hardcoded entries) implemented; finance/sports/standings/transport/entertainment return stub text
+Calendar read/write with verify/undo/dedup/recovery,Tools & Search,should,yes,Both,yes,"calendar_events + calendar_undo_log + dedup hash + /api/calendar, /undo, /export.ics"
+Places / location-aware tool,Tools & Search,could,yes,Both,yes,GET /api/tools/places backed by OpenStreetMap Nominatim
+Code indexing & AST/parser tool,Tools & Search,should,yes,Windows,partial,Uses single-line regex SYM_RE rather than a real AST/tree-sitter parser
+Shell execution tool (with background jobs),Tools & Search,should,yes,Windows,partial,Spawns raw bash -lc with no OS sandbox; approval=ask (default for shell) does NOT block or prompt — only deny stops execution
+Device control (apps/files/status),Tools & Search,could,yes,Windows,yes,GET /api/tools/device returning live OS/CPU/memory/load status
+Scheduled tasks & day plan,Tools & Search,could,yes,Windows,partial,SQLite CRUD only (scheduled_tasks/day_plans); no background scheduler/cron loop executes due tasks
+Subagents orchestration tool,Tools & Search,should,yes,Windows,no,toolSubagentRun in tools-extended.mjs is a stub returning hardcoded completion text with no LLM or tool execution
+Deep Research multi-step supervisor workflow,Tools & Search,should,yes,Windows,no,"runDeepResearch in tools-extended.mjs is a stub looping over 3 hardcoded strings with no web search, fetch, or LLM synthesis"
+Units converter & scratchpad tools,Tools & Search,could,yes,Windows,yes,GET /api/tools/units + GET/POST /api/scratchpad
+Video creation tool,Tools & Search,could,yes,Windows,no,toolCreateVideo only probes `which ffmpeg` and returns a message; no video rendering implemented
+Nudges & consent gate framework,Tools & Search,could,yes,Windows,yes,nudges + consent_log + tool_approvals tables + /api/nudges + /api/tools/approvals
+Android AppFunctions (listApprovedDocuments/summarizeDocument/extractInvoice),AppFunctions,must,yes,Android,partial,"All 3 routes exist, but listApprovedDocuments returns last 50 files (no approval gate), summarizeDocument slices first 3 lines (no LLM/coverage), and extractInvoice is regex-only (enforces untrusted_data, line ranges & 64 KiB cap)"
+Images Studio (composer/gallery/shimmer/viewer/export),Studios,must,yes,Windows,yes,ImagesScene.tsx (133 lines)
+Mail Client (folders/threads/reader/composer/AI drafts/IMAP/OAuth),Studios,must,yes,Windows,partial,MailScene.tsx + imap-client.mjs + oauth.mjs (requires user OAuth Client ID; 73 Windows mail modules)
+Recording & Transcribe Studio,Studios,must,yes,Windows,yes,RecordingScene.tsx (162 lines) + audio.mjs + diarize.mjs
+Floating Dictation Pill overlay,Studios,should,yes,Windows,yes,DictationPill.tsx + fossai-desktop --dictate
+Slides Workspace & HTML export,Studios,should,yes,Windows,yes,SlidesScene.tsx (154 lines)
+Slide Deck PDF export with embedded fonts,Studios,could,yes,Windows,partial,Pure-Node PDF 1.4 generator strips non-ASCII chars and uses built-in Type1 Helvetica instead of embedded TTF/OTF fonts
+Browser Stage (embedded URL preview),Studios,could,yes,Windows,partial,BrowserScene.tsx (49 lines) iframe preview; lacks browser chat swarm & real driver automation
+Smart Cursor quick-action assistant overlay,Studios,could,yes,Windows,yes,SmartCursor.tsx + fossai-desktop --smart-cursor
+Recipes scene & export,Studios,could,yes,Windows,yes,recipes table + /api/recipes + RecipesScene.tsx with Markdown export wired into App.tsx & Sidebar.tsx
+SQLite FTS5 full-text search,Storage & Memory,must,yes,Windows,yes,fts_messages + insert/update/delete triggers in server/db.mjs
+Vector semantic embeddings,Storage & Memory,should,yes,Both,partial,fossai has 256-dim local JS embeddings.mjs; Android bundles universal_sentence_encoder.tflite (6.1 MB); Windows has 4 vector tables
+Persistent memories CRUD & system prompt injection,Storage & Memory,must,yes,Both,yes,server/db.mjs memories table + SettingsModal
+Memory scrubbing & native origin tracking,Storage & Memory,could,yes,Windows,yes,memory_text_scrubbed + memory_native_origins tables + POST /api/memories/scrub
+Bring Memories (import from external apps),Storage & Memory,could,yes,Windows,yes,POST /api/memories/import persisting origin app & scrubbed copy
+Full document import (PDF/DOCX/TXT/MD/JSON/CSV/EML),Storage & Memory,must,yes,Both,yes,server/attachments.mjs (pdftotext + unzip XML + text)
 Legacy/extra document formats (PPT/Outlook MSG/OLE/WebArchive/Notes),Storage & Memory,could,yes,Windows,no,"Windows attachments/document_import/formats/{outlook,compound,ppt,webarchive,notes}.rs"
-Encrypted native backup export/import,Storage & Memory,should,yes,Windows,partial,"fossai has JSON export; lacks encrypted archive & Windows-style restore UI"
-Database schema breadth (58 Windows tables / 6 Android tables),Storage & Memory,should,yes,Both,partial,"fossai has 15 tables + fts_messages (missing checkpoints/streams/run_parts/tombstones/draft_preparations/etc.)"
-MCP client (HTTP/SSE + stdio JSON-RPC),Integrations,must,yes,Windows,yes,"server/mcp.mjs + presets (Todoist/GitHub/Cloudflare)"
-Local OpenAI-compatible + MCP Agent API server,Integrations,should,yes,Windows,no,"Windows src/harness/inbound/agent_api/{openai,mcp,http,extract}.rs"
-Discord & Slack extensions / bot gateway,Integrations,should,yes,Windows,partial,"bot-gateway.mjs has webhook challenge/event intake; lacks full audio/voice/formatting bots (15 extension modules in Windows)"
-Phone-PC Link pairing (QR + PSK-TLS + WebSocket + encrypted rendezvous),Integrations,should,yes,Both,partial,"fossai has HMAC-SHA256 LAN relay.mjs; lacks QR scanner PSK-TLS WebSocket read-only conversation mirror grants & remote model hosting"
-Tool permissions & granular approval levels UI,Settings & Privacy,must,yes,Windows,partial,"Settings tab exists; lacks full per-tool approval level enforcement"
-Bots & Channels settings panels,Settings & Privacy,should,yes,Windows,no,"Windows src/ui/scenes/settings/{bots,channels}.rs; missing as dedicated tabs"
-Usage stats & token meter card,Settings & Privacy,could,yes,Windows,no,"Windows settings_core/usage*.rs + components/system_meter"
-Consent-gated telemetry (PostHog),Settings & Privacy,could,yes,Both,skip,"Intentionally omitted in fossai for strict local-only privacy (Loci Windows has 269 PostHog refs + 6 telemetry tables; Android disables Firebase analytics)"
-Multi-language localization (23 Android language splits),Localization,should,yes,Android,no,"Android ships 23 locale splits (ar de en es et fi fr hi hu in it ja ko ms nl pl pt ru sv th tr uk vi zh); fossai is English-only"
+Encrypted native backup export/import,Storage & Memory,should,yes,Windows,yes,AES-256-GCM + scrypt backup export/import at /api/backup/export-encrypted & /import-encrypted
+Database schema breadth (58 Windows tables / 6 Android tables),Storage & Memory,should,yes,Both,yes,"65 unique SQLite tables in fossai (16 schema.sql + 48 db-migrations.mjs + fts_messages) vs 57 Windows unique tables (incl. 5 virtual, 6 telemetry skipped) and 6 exact Android Room tables"
+MCP client (HTTP/SSE + stdio JSON-RPC),Integrations,must,yes,Windows,yes,server/mcp.mjs + presets (Todoist/GitHub/Cloudflare)
+Local OpenAI-compatible + MCP Agent API server,Integrations,should,yes,Windows,yes,"server/agent-api.mjs serving /v1/models, /v1/chat/completions (SSE + JSON), and /mcp JSON-RPC 2.0"
+Discord & Slack extensions / bot gateway,Integrations,should,yes,Windows,partial,bot-gateway.mjs has webhook challenge/event intake; lacks full audio/voice/formatting bots (15 extension modules in Windows)
+Phone-PC Link pairing (QR + PSK-TLS + WebSocket + encrypted rendezvous),Integrations,should,yes,Both,partial,"PSK fingerprint, AES-256-GCM rendezvous helpers & mirror grants exist, but qrSvg is a non-scannable hash pattern (not ISO/IEC 18004 QR) and no WebSocket server listens on /ws/link"
+Tool permissions & granular approval levels UI,Settings & Privacy,must,yes,Windows,yes,tool_approvals table + /api/tools/approvals + ToolApprovalsPanel in SettingsModal.tsx
+Bots & Channels settings panels,Settings & Privacy,should,yes,Windows,yes,bot_channels table + /api/bots/channels + BotsAndChannelsPanel in SettingsModal.tsx
+Usage stats & token meter card,Settings & Privacy,could,yes,Windows,yes,usage_events table + /api/usage + UsageMeterPanel in SettingsModal.tsx
+Consent-gated telemetry (PostHog),Settings & Privacy,could,yes,Both,skip,Intentionally omitted in fossai for strict local-only privacy (Loci Windows has 269 PostHog refs + 6 telemetry tables; Android disables Firebase analytics)
+Multi-language localization (23 Android language splits),Localization,should,yes,Android,partial,"Android _generated_res_locale_config.xml actually declares 4 full locales (en-US, es, fr, pt-BR; 1644-1851 strings each; 19 other splits are 75-string boilerplate). fossai locales.ts has 11-23 keys/locale and t() is never called in src/"

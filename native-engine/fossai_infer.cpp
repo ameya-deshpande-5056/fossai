@@ -39,6 +39,7 @@
 #ifdef FOSSAI_HAVE_VULKAN
 #include <vulkan/vulkan.h>
 #endif
+#include "fossai_daemon.hpp"
 
 namespace fossai {
 
@@ -2922,6 +2923,36 @@ int main(int argc, char** argv) {
         }
         if (argc >= 2 && std::string(argv[1]) == "--self-test") {
             return fossai::run_self_test();
+        }
+        if (argc >= 2 && std::string(argv[1]) == "--daemon") {
+#ifdef FOSSAI_HAVE_VULKAN
+            return fossai::daemon::run_daemon_loop(true);
+#else
+            return fossai::daemon::run_daemon_loop(false);
+#endif
+        }
+        if (argc >= 2 && std::string(argv[1]) == "--tokenizer-test") {
+            return fossai::daemon::run_tokenizer_test();
+        }
+        if (argc >= 2 && std::string(argv[1]) == "--grammar-test") {
+            return fossai::daemon::run_grammar_test();
+        }
+        if (argc >= 2 && std::string(argv[1]) == "--kv-snapshot-test") {
+            return fossai::daemon::run_kv_snapshot_test();
+        }
+        if (argc >= 2 && std::string(argv[1]) == "--capabilities") {
+#ifdef FOSSAI_HAVE_VULKAN
+            return fossai::daemon::run_capabilities_json(true);
+#else
+            return fossai::daemon::run_capabilities_json(false);
+#endif
+        }
+        if (argc >= 4 && std::string(argv[1]) == "--render-chat") {
+            std::string arch = argv[2];
+            std::string sys = (argc >= 5) ? argv[3] : "";
+            std::string usr = (argc >= 5) ? argv[4] : argv[3];
+            std::cout << fossai::daemon::render_chat_template(arch, sys, usr);
+            return 0;
         }
         if (argc >= 4 && std::string(argv[1]) == "--run-gguf") {
             int max_tok = (argc >= 5) ? std::max(1, std::atoi(argv[4])) : 16;

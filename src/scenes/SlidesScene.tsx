@@ -67,6 +67,26 @@ export function SlidesScene({ onToast }: { onToast: (msg: string) => void }) {
             <Download size={14} />
             <span>Export HTML</span>
           </button>
+          <button
+            className="pill-btn"
+            onClick={async () => {
+              const r = await fetch('/api/slides/export-pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: 'fossai Slides', slides }),
+              });
+              const blob = await r.blob();
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'fossai-slides.pdf';
+              a.click();
+              URL.revokeObjectURL(a.href);
+              onToast('Exported slides as PDF');
+            }}
+          >
+            <Download size={14} />
+            <span>Export PDF</span>
+          </button>
         </div>
       </div>
 

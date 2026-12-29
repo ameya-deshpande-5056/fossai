@@ -217,6 +217,14 @@ export function ChatScene({
                             <RotateCcw size={13} />
                           </button>
                         )}
+                        {m.meta?.stats && (
+                          <span className="msg-stats" title="Inference stats">
+                            {m.meta.stats.completionTokens != null && `${m.meta.stats.completionTokens} tok`}
+                            {m.meta.stats.tokPerSec != null && ` · ${m.meta.stats.tokPerSec} tok/s`}
+                            {m.meta.stats.durationMs != null && ` · ${(m.meta.stats.durationMs / 1000).toFixed(1)}s`}
+                            {m.meta.provider && ` · ${m.meta.provider}`}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

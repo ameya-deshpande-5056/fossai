@@ -1,4 +1,4 @@
-export type Scene = 'chat' | 'images' | 'mail' | 'recording' | 'slides' | 'browser';
+export type Scene = 'chat' | 'images' | 'mail' | 'recording' | 'slides' | 'browser' | 'recipes';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type FontChoice = 'inter' | 'figtree' | 'literata' | 'young-serif' | 'opendyslexic';
 
@@ -67,9 +67,17 @@ export interface Attachment {
   data_url?: string;
 }
 
+export interface MessageStats {
+  promptTokens?: number;
+  completionTokens?: number;
+  durationMs?: number;
+  tokPerSec?: number;
+}
+
 export interface MessageMeta {
   provider?: string;
   model?: string;
+  stats?: MessageStats;
   tools?: ToolResult[];
   sources?: ToolSource[];
   widget?: string | null;

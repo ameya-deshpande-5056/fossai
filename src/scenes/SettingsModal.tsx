@@ -21,6 +21,7 @@ import {
 import { api } from '../api';
 import { ModelManagerPanel } from '../components/ModelManagerPanel';
 import { MailAccountsPanel, ExtensionsPanel, PermissionsPanel, LinkPanel, DiagnosticsPanel } from '../components/SettingsExtraPanels';
+import { BotsAndChannelsPanel, UsageMeterPanel, ToolApprovalsPanel, LocaleSelectorPanel, PhoneLinkQrPanel } from '../components/SettingsParityPanels';
 import type { Agent, FontChoice, McpServer, Memory, Settings, Skill, ThemeMode } from '../types';
 
 type Tab = 'general' | 'appearance' | 'models' | 'local-models' | 'memories' | 'skills' | 'agents' | 'mcp' | 'mail-accounts' | 'permissions' | 'extensions' | 'link' | 'diagnostics' | 'data';
@@ -435,10 +436,31 @@ export function SettingsModal({
           )}
 
           {tab === 'mail-accounts' && <MailAccountsPanel onToast={onToast} />}
-          {tab === 'permissions' && <PermissionsPanel settings={settings} onUpdateSettings={onUpdateSettings} />}
-          {tab === 'extensions' && <ExtensionsPanel onToast={onToast} />}
-          {tab === 'link' && <LinkPanel onToast={onToast} />}
-          {tab === 'diagnostics' && <DiagnosticsPanel />}
+          {tab === 'permissions' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <PermissionsPanel settings={settings} onUpdateSettings={onUpdateSettings} />
+              <ToolApprovalsPanel />
+            </div>
+          )}
+          {tab === 'extensions' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <ExtensionsPanel onToast={onToast} />
+              <BotsAndChannelsPanel />
+            </div>
+          )}
+          {tab === 'link' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <LinkPanel onToast={onToast} />
+              <PhoneLinkQrPanel />
+            </div>
+          )}
+          {tab === 'diagnostics' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <UsageMeterPanel />
+              <LocaleSelectorPanel locale={(settings as unknown as { locale?: string }).locale || 'en'} onChange={(code) => onUpdateSettings({ locale: code } as Partial<Settings>)} />
+              <DiagnosticsPanel />
+            </div>
+          )}
 
           {tab === 'data' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
